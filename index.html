@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NZ">
 <!-- © Ute Poelman. All rights reserved. Terms of use: https://nugget-maths.co.nz/#terms -->
 <head>
   <meta charset="UTF-8" />
@@ -535,8 +535,9 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 1.2rem;
-      padding: 0.9rem 0.5rem;
+      gap: 1.4rem;
+      padding: 1rem 0.6rem;
+      perspective: 750px;
     }
 
     .stage-banner {
@@ -598,53 +599,84 @@
     /* ==========================================================================
        7. PHYSICAL OBJECT STYLES & ANIMATIONS
        ========================================================================== */
-    /* --- DICE --- */
-    .die-box {
-      width: 78px;
-      height: 78px;
-      border-radius: 16px;
-      background: linear-gradient(145deg, #ffffff, #e2e8f0);
-      color: #0f172a;
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -4px 6px rgba(148, 163, 184, 0.45);
+    /* --- POLYHEDRAL DICE --- */
+    .die-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      position: relative;
+      user-select: none;
+    }
+
+    .die-shape-container {
+      width: 96px;
+      height: 96px;
+      position: relative;
       display: grid;
       place-items: center;
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
+      will-change: transform;
+    }
+
+    .die-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .die-face-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
       font-weight: 800;
       font-size: 1.45rem;
-      position: relative;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .die-box.poly {
-      border-radius: 22px;
-    }
-
-    .die-box.colored {
-      color: #ffffff;
+    .die-face-overlay.colored {
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
     }
 
-    .die-id-tag {
-      position: absolute;
-      top: 4px;
-      left: 7px;
-      font-size: 0.6rem;
-      font-weight: 800;
-      opacity: 0.75;
+    .die-face-overlay.tri-up {
+      padding-top: 18px;
+      font-size: 1.32rem;
     }
 
-    .die-type-tag {
-      position: absolute;
-      bottom: 4px;
-      right: 7px;
-      font-size: 0.62rem;
+    .die-face-overlay.kite-shape {
+      padding-bottom: 10px;
+      font-size: 1.35rem;
+    }
+
+    .die-face-overlay.pentagon-shape {
+      padding-top: 4px;
+      font-size: 1.38rem;
+    }
+
+    .die-meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.67rem;
       font-weight: 700;
-      opacity: 0.65;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+    }
+
+    .die-meta-bar .die-num {
+      color: #93c5fd;
     }
 
     .pip-grid {
-      width: 100%;
-      height: 100%;
-      padding: 13px;
+      width: 72px;
+      height: 72px;
+      padding: 10px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
@@ -652,8 +684,8 @@
     }
 
     .pip {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: currentColor;
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -663,16 +695,54 @@
       background: #dc2626;
     }
 
-    @keyframes diceTumble {
-      0% { transform: rotate(0deg) scale(1) translateY(0); }
-      25% { transform: rotate(-18deg) scale(1.12) translateY(-18px); }
-      50% { transform: rotate(15deg) scale(0.95) translateY(4px); }
-      75% { transform: rotate(-9deg) scale(1.06) translateY(-7px); }
-      100% { transform: rotate(0deg) scale(1) translateY(0); }
+    @keyframes dieThrowA {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      }
+      18% {
+        transform: translate3d(-12px, -34px, 40px) rotate(-115deg) scale(1.22);
+      }
+      42% {
+        transform: translate3d(10px, -22px, 25px) rotate(-255deg) scale(1.12);
+      }
+      66% {
+        transform: translate3d(-5px, 6px, 0) rotate(-335deg) scale(0.93);
+      }
+      84% {
+        transform: translate3d(3px, -8px, 10px) rotate(-366deg) scale(1.04);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) rotate(-360deg) scale(1);
+      }
     }
 
-    .anim-tumble {
-      animation: diceTumble 0.42s ease-out;
+    @keyframes dieThrowB {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      }
+      20% {
+        transform: translate3d(14px, -36px, 45px) rotate(125deg) scale(1.24);
+      }
+      45% {
+        transform: translate3d(-11px, -18px, 20px) rotate(260deg) scale(1.1);
+      }
+      68% {
+        transform: translate3d(6px, 7px, 0) rotate(340deg) scale(0.92);
+      }
+      85% {
+        transform: translate3d(-3px, -7px, 8px) rotate(365deg) scale(1.03);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) rotate(360deg) scale(1);
+      }
+    }
+
+    .anim-tumble-a {
+      animation: dieThrowA 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .anim-tumble-b {
+      animation: dieThrowB 0.56s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* --- SPINNERS --- */
@@ -1193,9 +1263,9 @@
           <div class="btn-cluster">
             <button type="button" id="autoRunBtn">⏯ Auto-Run</button>
             <select id="autoSpeedSelect" aria-label="Auto-run speed" style="width: auto; background: rgba(15,23,42,0.85); color: #fff; border-color: rgba(255,255,255,0.25); padding: 0.36rem 0.5rem;">
-              <option value="650">1× Speed</option>
-              <option value="220" selected>3× Speed</option>
-              <option value="60">10× Speed</option>
+              <option value="750">1× Speed</option>
+              <option value="320" selected>3× Speed</option>
+              <option value="120">10× Speed</option>
             </select>
           </div>
         </div>
@@ -1313,17 +1383,17 @@
           const ctx = this.getCtx();
           if (!ctx) return;
           const now = ctx.currentTime;
-          [0, 0.07, 0.15, 0.24].forEach((offset, i) => {
+          [0, 0.09, 0.19, 0.31, 0.42].forEach((offset, i) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = "triangle";
-            osc.frequency.setValueAtTime(210 + i * 50 + Math.random() * 35, now + offset);
-            osc.frequency.exponentialRampToValueAtTime(85, now + offset + 0.05);
-            gain.gain.setValueAtTime(0.15, now + offset);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.055);
+            osc.frequency.setValueAtTime(220 + i * 45 + Math.random() * 40, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(80, now + offset + 0.055);
+            gain.gain.setValueAtTime(0.14 - i * 0.015, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
             osc.connect(gain).connect(ctx.destination);
             osc.start(now + offset);
-            osc.stop(now + offset + 0.06);
+            osc.stop(now + offset + 0.065);
           });
         }
 
@@ -1430,13 +1500,76 @@
       const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
       const DIE_THEMES = [
-        { name: "Ivory", bg: "linear-gradient(145deg, #ffffff, #e2e8f0)", text: "#0f172a", isLight: true },
-        { name: "Ruby", bg: "linear-gradient(145deg, #ef4444, #b91c1c)", text: "#ffffff", isLight: false },
-        { name: "Sapphire", bg: "linear-gradient(145deg, #3b82f6, #1d4ed8)", text: "#ffffff", isLight: false },
-        { name: "Emerald", bg: "linear-gradient(145deg, #10b981, #047857)", text: "#ffffff", isLight: false },
-        { name: "Amber", bg: "linear-gradient(145deg, #f59e0b, #b45309)", text: "#ffffff", isLight: false },
-        { name: "Violet", bg: "linear-gradient(145deg, #8b5cf6, #5b21b6)", text: "#ffffff", isLight: false },
-        { name: "Slate", bg: "linear-gradient(145deg, #475569, #1e293b)", text: "#ffffff", isLight: false }
+        {
+          name: "Ivory",
+          stop1: "#ffffff",
+          stop2: "#cbd5e1",
+          stroke: "#94a3b8",
+          facet: "rgba(15, 23, 42, 0.09)",
+          highlight: "rgba(255, 255, 255, 0.85)",
+          text: "#0f172a",
+          isLight: true
+        },
+        {
+          name: "Ruby",
+          stop1: "#f87171",
+          stop2: "#b91c1c",
+          stroke: "#7f1d1d",
+          facet: "rgba(0, 0, 0, 0.22)",
+          highlight: "rgba(255, 255, 255, 0.32)",
+          text: "#ffffff",
+          isLight: false
+        },
+        {
+          name: "Sapphire",
+          stop1: "#60a5fa",
+          stop2: "#1d4ed8",
+          stroke: "#1e3a8a",
+          facet: "rgba(0, 0, 0, 0.22)",
+          highlight: "rgba(255, 255, 255, 0.32)",
+          text: "#ffffff",
+          isLight: false
+        },
+        {
+          name: "Emerald",
+          stop1: "#34d399",
+          stop2: "#047857",
+          stroke: "#064e3b",
+          facet: "rgba(0, 0, 0, 0.22)",
+          highlight: "rgba(255, 255, 255, 0.32)",
+          text: "#ffffff",
+          isLight: false
+        },
+        {
+          name: "Amber",
+          stop1: "#fbbf24",
+          stop2: "#b45309",
+          stroke: "#78350f",
+          facet: "rgba(0, 0, 0, 0.22)",
+          highlight: "rgba(255, 255, 255, 0.35)",
+          text: "#ffffff",
+          isLight: false
+        },
+        {
+          name: "Violet",
+          stop1: "#a78bfa",
+          stop2: "#5b21b6",
+          stroke: "#3b0764",
+          facet: "rgba(0, 0, 0, 0.22)",
+          highlight: "rgba(255, 255, 255, 0.32)",
+          text: "#ffffff",
+          isLight: false
+        },
+        {
+          name: "Slate",
+          stop1: "#64748b",
+          stop2: "#1e293b",
+          stroke: "#0f172a",
+          facet: "rgba(0, 0, 0, 0.28)",
+          highlight: "rgba(255, 255, 255, 0.24)",
+          text: "#ffffff",
+          isLight: false
+        }
       ];
 
       function makeDie(idx, sides = 6) {
@@ -1476,21 +1609,21 @@
         isAnimating: false,
         autoTimer: null,
         showTheory: true,
-        trials: [], // { id, rawItems, outcome, numericVal, modeLabel, timestamp }
+        trials: [],
         lastResult: null,
 
         dice: {
           count: 2,
           selectedIdx: 0,
           items: [makeDie(0, 6), makeDie(1, 6), makeDie(2, 6), makeDie(3, 6), makeDie(4, 6), makeDie(5, 6)],
-          metric: "sum" // 'sum' | 'product' | 'diff' | 'max' | 'min' | 'tuple'
+          metric: "sum"
         },
 
         spinner: {
           count: 1,
           selectedIdx: 0,
           items: [makeSpinner(0), makeSpinner(1), makeSpinner(2)],
-          metric: "combined" // 'combined' | 'sum' | 'match'
+          metric: "combined"
         },
 
         coins: {
@@ -1498,11 +1631,11 @@
           sideA: "Heads",
           sideB: "Tails",
           probA: 0.5,
-          metric: "countA" // 'countA' | 'sequence' | 'match'
+          metric: "countA"
         },
 
         cards: {
-          deckMode: "standard", // 'standard' | 'numbers' | 'letters'
+          deckMode: "standard",
           suits: ["spades", "hearts", "diamonds", "clubs"],
           ranks: [...RANKS],
           jokerCount: 0,
@@ -1512,7 +1645,7 @@
           letterInput: "A, A, B, C, D, E, E, E",
           drawCount: 1,
           withReplacement: false,
-          metric: "category", // 'exact' | 'category' | 'sum'
+          metric: "category",
           remainingDeck: []
         },
 
@@ -1527,7 +1660,7 @@
           ],
           drawCount: 1,
           withReplacement: false,
-          metric: "combo", // 'combo' | 'sequence' | 'primaryCount'
+          metric: "combo",
           remainingBag: []
         }
       };
@@ -1904,7 +2037,6 @@
             outcome = `${cnt} ${primaryColor}`;
             numericVal = cnt;
           } else {
-            // Order ignored combination
             const sortedNames = drawn.map((m) => m.name).sort();
             outcome = sortedNames.join(", ");
           }
@@ -2189,6 +2321,70 @@
       /* ======================================================================
          6. ANIMATION & SIMULATION CONTROLLERS
          ====================================================================== */
+      function animateDiceRoll(res, modeLabel) {
+        state.isAnimating = true;
+        sound.dice();
+
+        const { rolled, activeDice } = res.visualData;
+        const duration = state.autoTimer ? 240 : 560;
+        const t0 = performance.now();
+
+        // Render initial tumbling dice with alternating spin directions
+        state.lastResult = res;
+        renderStage(true);
+
+        const overlays = document.querySelectorAll(".die-face-overlay");
+        let lastCycleStep = -1;
+
+        function step(now) {
+          const elapsed = now - t0;
+          const p = Math.min(1, elapsed / duration);
+
+          if (p < 0.82) {
+            // Rapidly cycle through intermediate random faces while tumbling in mid-air
+            const cycleStep = Math.floor(elapsed / 55);
+            if (cycleStep !== lastCycleStep) {
+              lastCycleStep = cycleStep;
+              activeDice.forEach((die, idx) => {
+                const overlay = overlays[idx];
+                if (!overlay) return;
+                const randFace = die.faces[Math.floor(Math.random() * die.faces.length)];
+                const isStdD6 =
+                  die.sides === 6 && die.faces.every((f) => ["1", "2", "3", "4", "5", "6"].includes(String(f)));
+                overlay.innerHTML = isStdD6 ? renderPipFace(randFace) : `<span>${escapeHtml(String(randFace))}</span>`;
+              });
+            }
+            requestAnimationFrame(step);
+          } else {
+            // Snap to final rolled faces just as dice settle
+            activeDice.forEach((die, idx) => {
+              const overlay = overlays[idx];
+              if (!overlay) return;
+              const finalVal = rolled[idx];
+              const isStdD6 =
+                die.sides === 6 && die.faces.every((f) => ["1", "2", "3", "4", "5", "6"].includes(String(f)));
+              overlay.innerHTML = isStdD6 ? renderPipFace(finalVal) : `<span>${escapeHtml(String(finalVal))}</span>`;
+            });
+
+            if (p < 1) {
+              requestAnimationFrame(step);
+            } else {
+              state.trials.push({
+                id: state.trials.length + 1,
+                rawItems: res.rawItems,
+                outcome: res.outcome,
+                numericVal: res.numericVal,
+                modeLabel
+              });
+              state.isAnimating = false;
+              updateAllViews();
+            }
+          }
+        }
+
+        requestAnimationFrame(step);
+      }
+
       function triggerAnimatedTrial(modeLabel = "Manual") {
         if (state.isAnimating) return;
 
@@ -2199,13 +2395,17 @@
           return;
         }
 
+        if (state.activeExp === "dice") {
+          animateDiceRoll(res, modeLabel);
+          return;
+        }
+
         if (state.activeExp === "spinner") {
           animateSpinners(res, modeLabel);
           return;
         }
 
         state.isAnimating = true;
-        if (state.activeExp === "dice") sound.dice();
         if (state.activeExp === "coins") sound.coin();
         if (state.activeExp === "cards") sound.card();
         if (state.activeExp === "marbles") sound.marble();
@@ -2356,7 +2556,7 @@
         btn.textContent = "⏸ Pause Auto";
         btn.classList.add("auto-active");
 
-        const intervalMs = Number(document.getElementById("autoSpeedSelect").value) || 220;
+        const intervalMs = Number(document.getElementById("autoSpeedSelect").value) || 320;
         triggerAnimatedTrial("Auto-Run");
         state.autoTimer = setInterval(() => {
           if (!state.isAnimating) {
@@ -2420,7 +2620,7 @@
                 </div>
               </div>
               <div class="field-group">
-                <label class="field-label">Die ${sel + 1} Color</label>
+                <label class="field-label">Die ${sel + 1} Colour</label>
                 <div class="chip-grid" id="dieThemeChips">
                   ${DIE_THEMES.map(
                     (t, tIdx) => `<button type="button" class="chip ${activeDie.themeIdx === tIdx ? "selected" : ""}" data-tidx="${tIdx}">${t.name}</button>`
@@ -2572,7 +2772,7 @@
                   .map(
                     (sec, idx) => `
                   <div class="sector-row">
-                    <input type="color" class="sec-color-inp" data-idx="${idx}" value="${sec.color}" title="Sector Color" />
+                    <input type="color" class="sec-color-inp" data-idx="${idx}" value="${sec.color}" title="Sector Colour" />
                     <input type="text" class="sec-label-inp" data-idx="${idx}" value="${escapeHtml(sec.label)}" placeholder="Label" />
                     <input type="number" class="sec-weight-inp" data-idx="${idx}" min="1" max="100" value="${sec.weight}" title="Relative Weight" />
                     <button type="button" class="sm danger-soft sec-del-btn" data-idx="${idx}" ${
@@ -2583,7 +2783,7 @@
                   )
                   .join("")}
               </div>
-              <span class="helper-text">Color | Label | Relative Weight (Total weight = ${totalW})</span>
+              <span class="helper-text">Colour | Label | Relative Weight (Total weight = ${totalW})</span>
             </div>
           `;
 
@@ -2758,7 +2958,7 @@
                   <span>Active Ranks</span>
                   <span>
                     <button type="button" class="sm" id="allRanksBtn">All</button>
-                    <button type="button" class="sm" id="faceRanksBtn">Face/A</button>
+                    <button type="button" class="sm" id="faceRanksBtn">Picture/A</button>
                   </span>
                 </label>
                 <div class="chip-grid" id="rankChips">
@@ -2992,7 +3192,7 @@
             <div class="field-group">
               <label class="field-label" for="marbleMetricSel">Outcome Metric</label>
               <select id="marbleMetricSel">
-                <option value="combo" ${state.marbles.metric === "combo" ? "selected" : ""}>Color Combination (Order Ignored)</option>
+                <option value="combo" ${state.marbles.metric === "combo" ? "selected" : ""}>Colour Combination (Order Ignored)</option>
                 <option value="sequence" ${state.marbles.metric === "sequence" ? "selected" : ""}>Exact Sequence (Order Matters)</option>
                 <option value="primaryCount" ${state.marbles.metric === "primaryCount" ? "selected" : ""}>Count of ${escapeHtml(primaryName)}</option>
               </select>
@@ -3065,7 +3265,7 @@
       }
 
       /* ======================================================================
-         8. RENDERING: PHYSICAL SIMULATION STAGE
+         8. RENDERING: PHYSICAL SIMULATION STAGE & POLYHEDRAL DICE SVGS
          ====================================================================== */
       function renderPipFace(val) {
         const n = Number(val);
@@ -3090,6 +3290,115 @@
         }
         html += `</div>`;
         return html;
+      }
+
+      function renderPolyhedralDieSVG(sides, theme, uid) {
+        const gradId = `dieGrad_${uid}`;
+        const defs = `
+          <defs>
+            <linearGradient id="${gradId}" x1="15%" y1="10%" x2="85%" y2="90%">
+              <stop offset="0%" stop-color="${theme.stop1}" />
+              <stop offset="100%" stop-color="${theme.stop2}" />
+            </linearGradient>
+          </defs>
+        `;
+
+        // d4: Tetrahedron (equilateral triangle)
+        if (sides === 4) {
+          return `
+            <svg class="die-svg" viewBox="0 0 100 100" aria-hidden="true">
+              ${defs}
+              <polygon points="50,7 94,85 6,85" fill="url(#${gradId})" stroke="${theme.stroke}" stroke-width="3.2" stroke-linejoin="round" />
+              <polyline points="50,7 50,59 94,85" fill="none" stroke="${theme.facet}" stroke-width="1.6" stroke-linejoin="round" />
+              <line x1="50" y1="59" x2="6" y2="85" stroke="${theme.facet}" stroke-width="1.6" />
+              <polygon points="50,11 88,82 50,59" fill="${theme.highlight}" opacity="0.28" />
+            </svg>
+          `;
+        }
+
+        // d8: Octahedron (equilateral triangle face with surrounding pyramid facets)
+        if (sides === 8) {
+          return `
+            <svg class="die-svg" viewBox="0 0 100 100" aria-hidden="true">
+              ${defs}
+              <polygon points="50,6 93,82 7,82" fill="url(#${gradId})" stroke="${theme.stroke}" stroke-width="3.2" stroke-linejoin="round" />
+              <polygon points="50,15 82,76 18,76" fill="${theme.highlight}" stroke="${theme.facet}" stroke-width="1.6" stroke-linejoin="round" />
+              <line x1="50" y1="6" x2="50" y2="15" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="93" y1="82" x2="82" y2="76" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="7" y1="82" x2="18" y2="76" stroke="${theme.facet}" stroke-width="1.5" />
+            </svg>
+          `;
+        }
+
+        // d10: Pentagonal Trapezohedron (kite / deltoid face)
+        if (sides === 10) {
+          return `
+            <svg class="die-svg" viewBox="0 0 100 100" aria-hidden="true">
+              ${defs}
+              <!-- Outer silhouette -->
+              <polygon points="50,4 92,43 79,78 50,95 21,78 8,43" fill="url(#${gradId})" stroke="${theme.stroke}" stroke-width="3.2" stroke-linejoin="round" />
+              <!-- Central primary kite face -->
+              <polygon points="50,4 82,45 50,74 18,45" fill="${theme.highlight}" stroke="${theme.facet}" stroke-width="1.7" stroke-linejoin="round" />
+              <!-- Lower edge facets -->
+              <line x1="82" y1="45" x2="92" y2="43" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="18" y1="45" x2="8" y2="43" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="50" y1="74" x2="50" y2="95" stroke="${theme.facet}" stroke-width="1.6" />
+              <line x1="82" y1="45" x2="79" y2="78" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="18" y1="45" x2="21" y2="78" stroke="${theme.facet}" stroke-width="1.5" />
+            </svg>
+          `;
+        }
+
+        // d12: Dodecahedron (regular pentagon face surrounded by bevel facets)
+        if (sides === 12) {
+          return `
+            <svg class="die-svg" viewBox="0 0 100 100" aria-hidden="true">
+              ${defs}
+              <!-- Outer decagonal silhouette -->
+              <polygon points="50,5 77,14 93,36 93,64 77,86 50,95 23,86 7,64 7,36 23,14" fill="url(#${gradId})" stroke="${theme.stroke}" stroke-width="3.2" stroke-linejoin="round" />
+              <!-- Inner regular pentagon face -->
+              <polygon points="50,19 80,41 68,76 32,76 20,41" fill="${theme.highlight}" stroke="${theme.facet}" stroke-width="1.8" stroke-linejoin="round" />
+              <!-- Facet edges connecting pentagon vertices to outer rim -->
+              <line x1="50" y1="19" x2="50" y2="5" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="80" y1="41" x2="93" y2="36" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="68" y1="76" x2="77" y2="86" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="32" y1="76" x2="23" y2="86" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="20" y1="41" x2="7" y2="36" stroke="${theme.facet}" stroke-width="1.5" />
+            </svg>
+          `;
+        }
+
+        // d20: Icosahedron (equilateral triangle face inside hexagonal silhouette)
+        if (sides === 20) {
+          return `
+            <svg class="die-svg" viewBox="0 0 100 100" aria-hidden="true">
+              ${defs}
+              <!-- Outer hexagonal silhouette -->
+              <polygon points="50,5 90,28 90,72 50,95 10,72 10,28" fill="url(#${gradId})" stroke="${theme.stroke}" stroke-width="3.2" stroke-linejoin="round" />
+              <!-- Central equilateral triangle face -->
+              <polygon points="50,21 79,71 21,71" fill="${theme.highlight}" stroke="${theme.facet}" stroke-width="1.8" stroke-linejoin="round" />
+              <!-- Surrounding triangular facet lines -->
+              <line x1="50" y1="21" x2="50" y2="5" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="50" y1="21" x2="90" y2="28" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="50" y1="21" x2="10" y2="28" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="79" y1="71" x2="90" y2="28" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="79" y1="71" x2="90" y2="72" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="79" y1="71" x2="50" y2="95" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="21" y1="71" x2="10" y2="28" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="21" y1="71" x2="10" y2="72" stroke="${theme.facet}" stroke-width="1.5" />
+              <line x1="21" y1="71" x2="50" y2="95" stroke="${theme.facet}" stroke-width="1.5" />
+            </svg>
+          `;
+        }
+
+        // Default d6: Cube face (rounded square)
+        return `
+          <svg class="die-svg" viewBox="0 0 100 100" aria-hidden="true">
+            ${defs}
+            <rect x="8" y="8" width="84" height="84" rx="18" ry="18" fill="url(#${gradId})" stroke="${theme.stroke}" stroke-width="3.2" />
+            <rect x="13" y="13" width="74" height="74" rx="14" ry="14" fill="none" stroke="${theme.highlight}" stroke-width="1.5" />
+          </svg>
+        `;
       }
 
       function drawSpinnerCanvas(idx) {
@@ -3172,12 +3481,26 @@
               const isStdD6 =
                 die.sides === 6 && die.faces.every((f) => ["1", "2", "3", "4", "5", "6"].includes(String(f)));
 
+              let shapeAlignClass = "";
+              if (die.sides === 4 || die.sides === 8 || die.sides === 20) shapeAlignClass = "tri-up";
+              else if (die.sides === 10) shapeAlignClass = "kite-shape";
+              else if (die.sides === 12) shapeAlignClass = "pentagon-shape";
+
+              const animClass = animate ? (idx % 2 === 0 ? "anim-tumble-a" : "anim-tumble-b") : "";
+
               return `
-                <div class="die-box ${die.sides !== 6 ? "poly" : ""} ${!theme.isLight ? "colored" : ""} ${animate ? "anim-tumble" : ""}"
-                     style="background:${theme.bg}; color:${theme.text};">
-                  <span class="die-id-tag">#${idx + 1}</span>
-                  ${isStdD6 ? renderPipFace(v) : `<span>${escapeHtml(String(v))}</span>`}
-                  <span class="die-type-tag">d${die.sides}</span>
+                <div class="die-wrapper">
+                  <div class="die-shape-container ${animClass}">
+                    ${renderPolyhedralDieSVG(die.sides, theme, `${idx}_${die.sides}`)}
+                    <div class="die-face-overlay ${shapeAlignClass} ${!theme.isLight ? "colored" : ""}" style="color:${theme.text};">
+                      ${isStdD6 ? renderPipFace(v) : `<span>${escapeHtml(String(v))}</span>`}
+                    </div>
+                  </div>
+                  <div class="die-meta-bar">
+                    <span class="die-num">#${idx + 1}</span>
+                    <span>•</span>
+                    <span>d${die.sides}</span>
+                  </div>
                 </div>
               `;
             })
@@ -3375,7 +3698,6 @@
           return 0;
         });
 
-        // KPI: Most Frequent
         if (total === 0) {
           document.getElementById("kpiMode").textContent = "—";
         } else {
@@ -3390,7 +3712,6 @@
           document.getElementById("kpiMode").textContent = `${bestK} (${bestC})`;
         }
 
-        // KPI: Mean / Expected
         if (numCount > 0) {
           const empMean = (numSum / numCount).toFixed(2);
           document.getElementById("kpiMean").textContent = empMean;
@@ -3398,7 +3719,6 @@
           document.getElementById("kpiMean").textContent = "N/A";
         }
 
-        // Build Summary Rows & Compute Max Deviation
         let maxDev = 0;
         let hasTheory = false;
 
@@ -3416,7 +3736,6 @@
 
         document.getElementById("kpiMaxDev").textContent = hasTheory && total > 0 ? `${(maxDev * 100).toFixed(1)}%` : "—";
 
-        // Summary Table
         const sumBody = document.querySelector("#summaryTable tbody");
         if (rows.length === 0) {
           sumBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:1rem;">No outcomes recorded yet.</td></tr>`;
@@ -3444,7 +3763,6 @@
             .join("");
         }
 
-        // Trial Log Table
         const logBody = document.querySelector("#logTable tbody");
         if (total === 0) {
           logBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:1rem;">Trial history is empty.</td></tr>`;
@@ -3490,7 +3808,7 @@
           ctx.fillStyle = "#94a3b8";
           ctx.font = "13px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("Run trials to visualize probability distribution", W / 2, H / 2);
+          ctx.fillText("Run trials to visualise probability distribution", W / 2, H / 2);
           return;
         }
 
@@ -3636,7 +3954,7 @@
       }
 
       /* ======================================================================
-         11. EVENT BINDINGS & INITIALIZATION
+         11. EVENT BINDINGS & INITIALISATION
          ====================================================================== */
       document.querySelectorAll(".exp-tab").forEach((tab) => {
         tab.addEventListener("click", () => {
@@ -3698,7 +4016,7 @@
 
       window.addEventListener("resize", renderAnalytics);
 
-      // Initialize Lab
+      // Initialise Lab
       refillCardDeck();
       refillMarbleBag();
       renderConfigPanel();
