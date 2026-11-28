@@ -1,0 +1,3710 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- © Ute Poelman. All rights reserved. Terms of use: https://nugget-maths.co.nz/#terms -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Probability Lab</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-stage: radial-gradient(circle at 50% 42%, #1e293b 0%, #0f172a 100%);
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #10b981;
+      --success-hover: #059669;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       2. HEADER & NAVIGATION
+       ========================================================================== */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       3. BUTTONS & FORM ELEMENTS
+       ========================================================================== */
+    button {
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 0.44rem 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(37, 99, 235, 0.25);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    button.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    button.success:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+
+    button.warning {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: #ffffff;
+    }
+
+    button.danger-soft {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    button.danger-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    button.sm {
+      padding: 0.28rem 0.56rem;
+      font-size: 0.76rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      font-family: inherit;
+      font-size: 0.84rem;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-main);
+      width: 100%;
+    }
+
+    input[type="number"] {
+      font-family: var(--font-mono);
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    input[type="color"] {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 1px;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    /* ==========================================================================
+       4. TWO-COLUMN LAB WORKSPACE
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 365px 1fr;
+      gap: 1.1rem;
+      padding: 1.1rem;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .panel-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .panel-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    /* ==========================================================================
+       5. EXPERIMENT TABS & CONFIGURATION CONTROLS
+       ========================================================================== */
+    .exp-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.3rem;
+      background: var(--bg-subtle);
+      padding: 0.32rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .exp-tab {
+      flex-direction: column;
+      padding: 0.45rem 0.2rem;
+      font-size: 0.72rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      gap: 0.2rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .exp-tab .icon {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .exp-tab.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+      font-weight: 700;
+    }
+
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      background: var(--bg-subtle);
+      padding: 0.3rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .sub-tab {
+      flex: 1;
+      min-width: 56px;
+      padding: 0.3rem 0.42rem;
+      font-size: 0.75rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 4px;
+    }
+
+    .sub-tab.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      font-weight: 700;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    label.field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .helper-text {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+    }
+
+    .chip {
+      padding: 0.26rem 0.52rem;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .chip.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .face-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 0.4rem;
+      max-height: 175px;
+      overflow-y: auto;
+      padding: 0.35rem;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .face-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .face-cell span {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .face-cell input {
+      padding: 0.25rem 0.3rem;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    .sector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      max-height: 225px;
+      overflow-y: auto;
+      padding-right: 0.15rem;
+    }
+
+    .sector-row {
+      display: grid;
+      grid-template-columns: 30px 1fr 62px 28px;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .marble-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .marble-row {
+      display: grid;
+      grid-template-columns: 20px 1fr 28px 54px 28px;
+      gap: 0.38rem;
+      align-items: center;
+      padding: 0.35rem 0.5rem;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .marble-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.35), inset 2px 2px 4px rgba(255, 255, 255, 0.7);
+    }
+
+    .deck-preview-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-height: 74px;
+      overflow-y: auto;
+      padding: 0.4rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .mini-pill {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 2px 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+    }
+
+    /* ==========================================================================
+       6. RIGHT COLUMN: INTERACTIVE STAGE & ANALYTICS
+       ========================================================================== */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      min-width: 0;
+    }
+
+    .stage-card {
+      background: var(--bg-stage);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .stage-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .stage-arena {
+      min-height: 245px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      padding: 0.9rem 0.5rem;
+    }
+
+    .stage-banner {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 0.55rem 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .stage-toolbar button {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .stage-toolbar button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .stage-toolbar button.primary {
+      background: #3b82f6;
+      border-color: #60a5fa;
+    }
+
+    .stage-toolbar button.primary:hover:not(:disabled) {
+      background: #2563eb;
+    }
+
+    .stage-toolbar button.auto-active {
+      background: #ef4444;
+      border-color: #fca5a5;
+    }
+
+    /* ==========================================================================
+       7. PHYSICAL OBJECT STYLES & ANIMATIONS
+       ========================================================================== */
+    /* --- DICE --- */
+    .die-box {
+      width: 78px;
+      height: 78px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      color: #0f172a;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -4px 6px rgba(148, 163, 184, 0.45);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.45rem;
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .die-box.poly {
+      border-radius: 22px;
+    }
+
+    .die-box.colored {
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    .die-id-tag {
+      position: absolute;
+      top: 4px;
+      left: 7px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      opacity: 0.75;
+    }
+
+    .die-type-tag {
+      position: absolute;
+      bottom: 4px;
+      right: 7px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      opacity: 0.65;
+    }
+
+    .pip-grid {
+      width: 100%;
+      height: 100%;
+      padding: 13px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+    }
+
+    .pip {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .pip.ace-red {
+      background: #dc2626;
+    }
+
+    @keyframes diceTumble {
+      0% { transform: rotate(0deg) scale(1) translateY(0); }
+      25% { transform: rotate(-18deg) scale(1.12) translateY(-18px); }
+      50% { transform: rotate(15deg) scale(0.95) translateY(4px); }
+      75% { transform: rotate(-9deg) scale(1.06) translateY(-7px); }
+      100% { transform: rotate(0deg) scale(1) translateY(0); }
+    }
+
+    .anim-tumble {
+      animation: diceTumble 0.42s ease-out;
+    }
+
+    /* --- SPINNERS --- */
+    .spinners-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1.4rem;
+      width: 100%;
+    }
+
+    .spinner-pod {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .spinner-pod-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.16rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .spinner-wheel-wrap {
+      position: relative;
+      width: 215px;
+      height: 215px;
+      display: grid;
+      place-items: center;
+    }
+
+    .spinner-wheel-wrap.compact {
+      width: 175px;
+      height: 175px;
+    }
+
+    .spinner-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 24px solid #f43f5e;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.65));
+      z-index: 5;
+      transform-origin: 50% 4px;
+      transition: transform 0.04s ease-out;
+    }
+
+    .spinner-pointer.tick {
+      transform: translateX(-50%) rotate(-18deg);
+    }
+
+    .spinner-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55), 0 0 0 5px #334155;
+      background: #ffffff;
+    }
+
+    /* --- COINS --- */
+    .coin-disc {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      text-align: center;
+      padding: 0.45rem;
+      border: 4px dashed rgba(255, 255, 255, 0.48);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 3px 6px rgba(255, 255, 255, 0.65);
+      word-break: break-word;
+    }
+
+    .coin-side-a {
+      background: radial-gradient(circle at 30% 30%, #fde047, #eab308 65%, #a16207 100%);
+      color: #422006;
+    }
+
+    .coin-side-b {
+      background: radial-gradient(circle at 30% 30%, #f1f5f9, #cbd5e1 65%, #64748b 100%);
+      color: #0f172a;
+    }
+
+    @keyframes coinFlip {
+      0% { transform: rotateY(0deg) translateY(0) scale(1); }
+      50% { transform: rotateY(540deg) translateY(-32px) scale(1.16); }
+      100% { transform: rotateY(1080deg) translateY(0) scale(1); }
+    }
+
+    .anim-flip {
+      animation: coinFlip 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* --- PLAYING CARDS --- */
+    .cards-felt {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+
+    .deck-stack {
+      width: 78px;
+      height: 112px;
+      border-radius: 9px;
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e40af 6px, #1e40af 12px);
+      border: 3px solid #ffffff;
+      box-shadow: -3px 3px 0 #cbd5e1, -6px 6px 0 #94a3b8, 0 10px 20px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-right: 0.65rem;
+    }
+
+    .play-card {
+      width: 82px;
+      height: 116px;
+      background: #ffffff;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.42);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .play-card.red { color: #dc2626; }
+    .play-card.black { color: #0f172a; }
+    .play-card.joker { color: #7c3aed; background: linear-gradient(160deg, #ffffff, #f5f3ff); }
+    .play-card.num-card {
+      background: linear-gradient(155deg, #ffffff 0%, #eff6ff 100%);
+      border: 2px solid #93c5fd;
+      color: #1e3a8a;
+    }
+    .play-card.let-card {
+      background: linear-gradient(155deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #fcd34d;
+      color: #78350f;
+    }
+
+    .card-corner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .card-corner.bottom {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .card-center-suit {
+      font-size: 1.75rem;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .custom-card-tag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+
+    .custom-card-val {
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-align: center;
+      word-break: break-word;
+      line-height: 1.1;
+    }
+
+    @keyframes cardDeal {
+      0% { opacity: 0; transform: translateX(-28px) rotate(-8deg) scale(0.9); }
+      100% { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); }
+    }
+
+    .anim-deal {
+      animation: cardDeal 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* --- MARBLES --- */
+    .bag-arena {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .velvet-pouch {
+      width: 112px;
+      height: 124px;
+      border-radius: 36% 36% 46% 46%;
+      background: radial-gradient(circle at 35% 25%, #6d28d9, #3b0764 80%);
+      border: 3px solid #a78bfa;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5), inset 0 -8px 16px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 12px;
+      position: relative;
+    }
+
+    .velvet-pouch::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      width: 78%;
+      height: 6px;
+      background: #fbbf24;
+      border-radius: 999px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .pouch-dots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+      max-width: 76px;
+    }
+
+    .mini-orb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      box-shadow: inset -1px -1px 2px rgba(0, 0, 0, 0.45), inset 1px 1px 2px rgba(255, 255, 255, 0.75);
+    }
+
+    .marble-tray {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      min-height: 76px;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+    }
+
+    .drawn-orb {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45), inset -6px -6px 12px rgba(0, 0, 0, 0.35), inset 5px 5px 10px rgba(255, 255, 255, 0.72);
+    }
+
+    .drawn-orb.light-orb {
+      color: #0f172a;
+      text-shadow: none;
+    }
+
+    @keyframes pouchShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-11deg); }
+      40% { transform: rotate(11deg); }
+      60% { transform: rotate(-7deg); }
+      80% { transform: rotate(7deg); }
+    }
+
+    .anim-shake {
+      animation: pouchShake 0.4s ease-in-out;
+    }
+
+    /* ==========================================================================
+       8. ANALYTICS DASHBOARD, CHART & TABLES
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 680px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 0.75rem;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .kpi-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-top: 2px;
+      color: var(--text-main);
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 235px;
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      padding: 0.4rem;
+    }
+
+    #freqChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .analytics-split {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 1120px) {
+      .analytics-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      padding: 0.48rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    td {
+      padding: 0.42rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .diff-pos { color: #059669; font-weight: 600; }
+    .diff-neg { color: #dc2626; font-weight: 600; }
+
+    /* ==========================================================================
+       9. TOAST NOTIFICATION
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       HEADER
+       ======================================================================== -->
+  <header>
+    <div class="brand">
+      <div class="brand-badge">P(x)</div>
+      <div>
+        <h1>Virtual Probability Lab</h1>
+        <p>Interactive Stochastic Simulator &amp; Statistical Workbench</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="soundToggleBtn" type="button" title="Toggle Web Audio Sound Effects">🔊 Sound: On</button>
+      <button id="refillPoolBtn" type="button" style="display: none;" title="Reshuffle Deck or Refill Marble Bag">🔄 Reshuffle / Refill</button>
+      <button id="resetDataBtn" type="button" class="danger-soft" title="Clear all recorded trials">🗑️ Reset Data</button>
+      <button id="downloadCsvBtn" type="button" class="success" title="Export Spreadsheet CSV">📥 Download CSV</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN WORKSPACE
+       ======================================================================== -->
+  <main class="workspace">
+    <!-- LEFT COLUMN: EXPERIMENT SETUP -->
+    <section class="panel" aria-label="Experiment Configuration">
+      <div class="panel-header">
+        <span class="panel-title">1. Experiment Setup</span>
+      </div>
+      <div class="panel-body">
+        <div class="exp-tabs" role="tablist">
+          <button type="button" class="exp-tab active" data-exp="dice" role="tab" aria-selected="true">
+            <span class="icon">🎲</span>
+            <span>Dice</span>
+          </button>
+          <button type="button" class="exp-tab" data-exp="spinner" role="tab" aria-selected="false">
+            <span class="icon">🎡</span>
+            <span>Spinners</span>
+          </button>
+          <button type="button" class="exp-tab" data-exp="coins" role="tab" aria-selected="false">
+            <span class="icon">🪙</span>
+            <span>Coins</span>
+          </button>
+          <button type="button" class="exp-tab" data-exp="cards" role="tab" aria-selected="false">
+            <span class="icon">🃏</span>
+            <span>Cards</span>
+          </button>
+          <button type="button" class="exp-tab" data-exp="marbles" role="tab" aria-selected="false">
+            <span class="icon">🔮</span>
+            <span>Marbles</span>
+          </button>
+        </div>
+
+        <div id="configContainer" class="field-group"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: STAGE + ANALYTICS -->
+    <section class="right-column">
+      <!-- Interactive Simulation Stage -->
+      <div class="stage-card">
+        <div class="stage-header">
+          <span class="stage-pill" id="stageTitlePill">🎲 Rolling 2 × d6</span>
+          <span class="stage-pill" id="stageStatusPill">Metric: SUM</span>
+        </div>
+
+        <div class="stage-arena" id="stageArena" aria-live="polite"></div>
+
+        <div class="stage-banner" id="stageBanner">
+          <span>Ready to run experiment. Click <strong>Run 1 Trial</strong> or simulate a batch!</span>
+          <span class="mono" style="color: #93c5fd;">Trials: 0</span>
+        </div>
+
+        <div class="stage-toolbar">
+          <div class="btn-cluster">
+            <button type="button" class="primary" id="run1Btn">▶ Run 1 Trial</button>
+            <button type="button" class="batch-btn" data-n="10">Run 10</button>
+            <button type="button" class="batch-btn" data-n="100">Run 100</button>
+            <button type="button" class="batch-btn" data-n="1000">Run 1,000</button>
+          </div>
+          <div class="btn-cluster">
+            <button type="button" id="autoRunBtn">⏯ Auto-Run</button>
+            <select id="autoSpeedSelect" aria-label="Auto-run speed" style="width: auto; background: rgba(15,23,42,0.85); color: #fff; border-color: rgba(255,255,255,0.25); padding: 0.36rem 0.5rem;">
+              <option value="650">1× Speed</option>
+              <option value="220" selected>3× Speed</option>
+              <option value="60">10× Speed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Analytics & Spreadsheet Preview -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">2. Live Analytics &amp; Theoretical Comparison</span>
+          <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; cursor: pointer;">
+            <input type="checkbox" id="showTheoryChk" checked />
+            Show Theoretical %
+          </label>
+        </div>
+
+        <div class="panel-body">
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Total Trials</div>
+              <div class="kpi-val" id="kpiTotal">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Most Frequent</div>
+              <div class="kpi-val" id="kpiMode">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Mean / Expected</div>
+              <div class="kpi-val" id="kpiMean">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Max Deviation</div>
+              <div class="kpi-val" id="kpiMaxDev">—</div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <canvas id="freqChart"></canvas>
+          </div>
+
+          <div class="analytics-split">
+            <div>
+              <div class="field-label" style="margin-bottom: 0.35rem;">Frequency Distribution</div>
+              <div class="table-scroll">
+                <table id="summaryTable">
+                  <thead>
+                    <tr>
+                      <th>Outcome</th>
+                      <th>Count</th>
+                      <th>Exp. %</th>
+                      <th>Theory %</th>
+                      <th>Diff</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <div class="field-label" style="margin-bottom: 0.35rem;">
+                <span>Trial-by-Trial Log</span>
+                <span class="helper-text">Latest 200 shown</span>
+              </div>
+              <div class="table-scroll">
+                <table id="logTable">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Raw Outcome(s)</th>
+                      <th>Metric</th>
+                      <th>Mode</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- ========================================================================
+       APPLICATION SCRIPT
+       ======================================================================== -->
+  <script>
+    (() => {
+      "use strict";
+
+      /* ======================================================================
+         1. WEB AUDIO SYNTHESIZER (Zero External Audio Dependencies)
+         ====================================================================== */
+      class SoundFX {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+
+        getCtx() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        dice() {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [0, 0.07, 0.15, 0.24].forEach((offset, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(210 + i * 50 + Math.random() * 35, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(85, now + offset + 0.05);
+            gain.gain.setValueAtTime(0.15, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.055);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.06);
+          });
+        }
+
+        coin() {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [1980, 2960].forEach((freq) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.4);
+          });
+        }
+
+        tick(freq = 640) {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(170, now + 0.025);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.032);
+        }
+
+        card() {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const len = Math.floor(ctx.sampleRate * 0.055);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 1550;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.2, now);
+          src.connect(filter).connect(gain).connect(ctx.destination);
+          src.start(now);
+        }
+
+        marble() {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(1120, now);
+          osc.frequency.exponentialRampToValueAtTime(1690, now + 0.09);
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+
+        batchDone() {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+            gain.gain.setValueAtTime(0.07, now + idx * 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.11);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now + idx * 0.05);
+            osc.stop(now + idx * 0.05 + 0.12);
+          });
+        }
+      }
+
+      const sound = new SoundFX();
+
+      /* ======================================================================
+         2. CONSTANTS & DEFAULT EXPERIMENT STATE
+         ====================================================================== */
+      const SUITS = [
+        { id: "spades", symbol: "♠", name: "Spades", color: "black" },
+        { id: "hearts", symbol: "♥", name: "Hearts", color: "red" },
+        { id: "diamonds", symbol: "♦", name: "Diamonds", color: "red" },
+        { id: "clubs", symbol: "♣", name: "Clubs", color: "black" }
+      ];
+
+      const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+      const DIE_THEMES = [
+        { name: "Ivory", bg: "linear-gradient(145deg, #ffffff, #e2e8f0)", text: "#0f172a", isLight: true },
+        { name: "Ruby", bg: "linear-gradient(145deg, #ef4444, #b91c1c)", text: "#ffffff", isLight: false },
+        { name: "Sapphire", bg: "linear-gradient(145deg, #3b82f6, #1d4ed8)", text: "#ffffff", isLight: false },
+        { name: "Emerald", bg: "linear-gradient(145deg, #10b981, #047857)", text: "#ffffff", isLight: false },
+        { name: "Amber", bg: "linear-gradient(145deg, #f59e0b, #b45309)", text: "#ffffff", isLight: false },
+        { name: "Violet", bg: "linear-gradient(145deg, #8b5cf6, #5b21b6)", text: "#ffffff", isLight: false },
+        { name: "Slate", bg: "linear-gradient(145deg, #475569, #1e293b)", text: "#ffffff", isLight: false }
+      ];
+
+      function makeDie(idx, sides = 6) {
+        return {
+          sides,
+          themeIdx: idx % DIE_THEMES.length,
+          faces: Array.from({ length: sides }, (_, i) => String(i + 1))
+        };
+      }
+
+      function makeSpinner(idx) {
+        const templates = [
+          [
+            { label: "Red", color: "#ef4444", weight: 2 },
+            { label: "Blue", color: "#3b82f6", weight: 1 },
+            { label: "Green", color: "#10b981", weight: 1 },
+            { label: "Gold", color: "#f59e0b", weight: 1 }
+          ],
+          [
+            { label: "1", color: "#6366f1", weight: 1 },
+            { label: "2", color: "#ec4899", weight: 1 },
+            { label: "3", color: "#14b8a6", weight: 1 }
+          ],
+          [
+            { label: "Win", color: "#10b981", weight: 1 },
+            { label: "Lose", color: "#64748b", weight: 3 }
+          ]
+        ];
+        return {
+          sectors: templates[idx % templates.length].map((s) => ({ ...s })),
+          angle: 0
+        };
+      }
+
+      const state = {
+        activeExp: "dice",
+        isAnimating: false,
+        autoTimer: null,
+        showTheory: true,
+        trials: [], // { id, rawItems, outcome, numericVal, modeLabel, timestamp }
+        lastResult: null,
+
+        dice: {
+          count: 2,
+          selectedIdx: 0,
+          items: [makeDie(0, 6), makeDie(1, 6), makeDie(2, 6), makeDie(3, 6), makeDie(4, 6), makeDie(5, 6)],
+          metric: "sum" // 'sum' | 'product' | 'diff' | 'max' | 'min' | 'tuple'
+        },
+
+        spinner: {
+          count: 1,
+          selectedIdx: 0,
+          items: [makeSpinner(0), makeSpinner(1), makeSpinner(2)],
+          metric: "combined" // 'combined' | 'sum' | 'match'
+        },
+
+        coins: {
+          count: 3,
+          sideA: "Heads",
+          sideB: "Tails",
+          probA: 0.5,
+          metric: "countA" // 'countA' | 'sequence' | 'match'
+        },
+
+        cards: {
+          deckMode: "standard", // 'standard' | 'numbers' | 'letters'
+          suits: ["spades", "hearts", "diamonds", "clubs"],
+          ranks: [...RANKS],
+          jokerCount: 0,
+          numStart: 1,
+          numEnd: 10,
+          numCopies: 1,
+          letterInput: "A, A, B, C, D, E, E, E",
+          drawCount: 1,
+          withReplacement: false,
+          metric: "category", // 'exact' | 'category' | 'sum'
+          remainingDeck: []
+        },
+
+        marbles: {
+          colors: [
+            { name: "Red", hex: "#ef4444", count: 5, lightText: false },
+            { name: "Blue", hex: "#3b82f6", count: 3, lightText: false },
+            { name: "Green", hex: "#10b981", count: 2, lightText: false },
+            { name: "Yellow", hex: "#eab308", count: 0, lightText: true },
+            { name: "Purple", hex: "#8b5cf6", count: 0, lightText: false },
+            { name: "White", hex: "#f8fafc", count: 0, lightText: true }
+          ],
+          drawCount: 1,
+          withReplacement: false,
+          metric: "combo", // 'combo' | 'sequence' | 'primaryCount'
+          remainingBag: []
+        }
+      };
+
+      /* ======================================================================
+         3. UTILITY & POOL BUILDERS
+         ====================================================================== */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2700);
+      }
+
+      function parseLetterTokens(raw) {
+        const cleaned = String(raw || "").trim();
+        if (!cleaned) return [];
+        if (cleaned.includes(",")) {
+          return cleaned
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
+        return cleaned
+          .split(/\s+/)
+          .flatMap((word) => (word.length > 1 && /^[A-Za-z]+$/.test(word) ? word.split("") : [word]))
+          .filter(Boolean);
+      }
+
+      function buildFullDeck() {
+        const deck = [];
+        const mode = state.cards.deckMode;
+
+        if (mode === "standard") {
+          for (const s of SUITS) {
+            if (!state.cards.suits.includes(s.id)) continue;
+            for (const r of RANKS) {
+              if (!state.cards.ranks.includes(r)) continue;
+              const numVal = r === "A" ? 1 : r === "J" ? 11 : r === "Q" ? 12 : r === "K" ? 13 : Number(r);
+              deck.push({
+                id: `${r}${s.symbol}`,
+                rank: r,
+                symbol: s.symbol,
+                category: s.name,
+                colorClass: s.color,
+                isJoker: false,
+                deckMode: "standard",
+                numericVal: numVal
+              });
+            }
+          }
+          const jCount = Math.max(0, Math.min(4, Number(state.cards.jokerCount) || 0));
+          for (let j = 1; j <= jCount; j++) {
+            deck.push({
+              id: `Joker-${j}`,
+              rank: "Joker",
+              symbol: "★",
+              category: "Joker",
+              colorClass: "joker",
+              isJoker: true,
+              deckMode: "standard",
+              numericVal: 0
+            });
+          }
+        } else if (mode === "numbers") {
+          const start = Math.floor(Number(state.cards.numStart) || 1);
+          const end = Math.max(start, Math.floor(Number(state.cards.numEnd) || 10));
+          const copies = Math.max(1, Math.min(20, Math.floor(Number(state.cards.numCopies) || 1)));
+          for (let c = 0; c < copies; c++) {
+            for (let n = start; n <= end; n++) {
+              deck.push({
+                id: String(n),
+                rank: String(n),
+                symbol: "#",
+                category: Math.abs(n) % 2 === 0 ? "Even" : "Odd",
+                colorClass: "num-card",
+                isJoker: false,
+                deckMode: "numbers",
+                numericVal: n
+              });
+            }
+          }
+        } else if (mode === "letters") {
+          const tokens = parseLetterTokens(state.cards.letterInput);
+          const vowels = new Set(["A", "E", "I", "O", "U"]);
+          tokens.forEach((tok) => {
+            const up = tok.toUpperCase();
+            const isVowel = up.length === 1 && vowels.has(up);
+            const num = Number(tok);
+            deck.push({
+              id: tok,
+              rank: tok,
+              symbol: "Az",
+              category: isVowel ? "Vowel" : "Consonant",
+              colorClass: "let-card",
+              isJoker: false,
+              deckMode: "letters",
+              numericVal: !Number.isNaN(num) && tok.trim() !== "" ? num : null
+            });
+          });
+        }
+        return deck;
+      }
+
+      function refillCardDeck() {
+        state.cards.remainingDeck = buildFullDeck();
+      }
+
+      function buildFullMarbleBag() {
+        const bag = [];
+        for (const c of state.marbles.colors) {
+          const cnt = Math.max(0, Math.floor(Number(c.count) || 0));
+          for (let i = 0; i < cnt; i++) {
+            bag.push({ name: c.name, hex: c.hex, lightText: c.lightText });
+          }
+        }
+        return bag;
+      }
+
+      function refillMarbleBag() {
+        state.marbles.remainingBag = buildFullMarbleBag();
+      }
+
+      function stopAutoRun() {
+        if (state.autoTimer) {
+          clearInterval(state.autoTimer);
+          state.autoTimer = null;
+        }
+        const btn = document.getElementById("autoRunBtn");
+        if (btn) {
+          btn.textContent = "⏯ Auto-Run";
+          btn.classList.remove("auto-active");
+        }
+      }
+
+      function resetAllTrials(refill = true) {
+        stopAutoRun();
+        state.trials = [];
+        state.lastResult = null;
+        if (refill) {
+          refillCardDeck();
+          refillMarbleBag();
+        }
+        updateAllViews();
+      }
+
+      /* ======================================================================
+         4. SINGLE TRIAL EXECUTION ENGINE
+         ====================================================================== */
+      function runSingleTrialLogic() {
+        const exp = state.activeExp;
+
+        if (exp === "dice") {
+          const activeDice = state.dice.items.slice(0, state.dice.count);
+          const rolled = [];
+          const nums = [];
+          let allNumeric = true;
+
+          for (const d of activeDice) {
+            const face = d.faces[Math.floor(Math.random() * d.faces.length)];
+            rolled.push(face);
+            const parsed = Number(face);
+            if (!Number.isNaN(parsed) && String(face).trim() !== "") {
+              nums.push(parsed);
+            } else {
+              allNumeric = false;
+            }
+          }
+
+          let outcome = "";
+          let numericVal = null;
+          const m = state.dice.metric;
+
+          if (m === "sum" && allNumeric) {
+            const s = nums.reduce((a, b) => a + b, 0);
+            outcome = activeDice.length === 1 ? `${s}` : `Sum: ${s}`;
+            numericVal = s;
+          } else if (m === "product" && allNumeric) {
+            const p = nums.reduce((a, b) => a * b, 1);
+            outcome = activeDice.length === 1 ? `${p}` : `Product: ${p}`;
+            numericVal = p;
+          } else if (m === "diff" && allNumeric) {
+            const diff = activeDice.length === 1 ? 0 : Math.max(...nums) - Math.min(...nums);
+            outcome = `Diff: ${diff}`;
+            numericVal = diff;
+          } else if (m === "max" && allNumeric) {
+            const mx = Math.max(...nums);
+            outcome = `Max: ${mx}`;
+            numericVal = mx;
+          } else if (m === "min" && allNumeric) {
+            const mn = Math.min(...nums);
+            outcome = `Min: ${mn}`;
+            numericVal = mn;
+          } else {
+            outcome = activeDice.length === 1 ? rolled[0] : `(${rolled.join(", ")})`;
+            if (activeDice.length === 1 && allNumeric) numericVal = nums[0];
+          }
+
+          return {
+            rawItems: rolled,
+            outcome,
+            numericVal,
+            visualData: { rolled, activeDice }
+          };
+        }
+
+        if (exp === "spinner") {
+          const activeSpinners = state.spinner.items.slice(0, state.spinner.count);
+          const results = [];
+          const labels = [];
+          const nums = [];
+          let allNumeric = true;
+
+          for (const sp of activeSpinners) {
+            const validSectors = sp.sectors.filter((s) => Number(s.weight) > 0);
+            const totalW = validSectors.reduce((acc, s) => acc + Number(s.weight), 0);
+            if (totalW <= 0) return { error: "Spinner weights must be greater than 0." };
+
+            let r = Math.random() * totalW;
+            let chosenIdx = 0;
+            let acc = 0;
+            for (let i = 0; i < validSectors.length; i++) {
+              acc += Number(validSectors[i].weight);
+              if (r <= acc) {
+                chosenIdx = i;
+                break;
+              }
+            }
+            const chosen = validSectors[chosenIdx];
+            labels.push(chosen.label);
+            const parsed = Number(chosen.label);
+            if (!Number.isNaN(parsed) && chosen.label.trim() !== "") {
+              nums.push(parsed);
+            } else {
+              allNumeric = false;
+            }
+            results.push({ chosenIdx, sectors: validSectors, totalW, label: chosen.label });
+          }
+
+          let outcome = labels.join(" & ");
+          let numericVal = labels.length === 1 && allNumeric ? nums[0] : null;
+
+          if (activeSpinners.length > 1) {
+            if (state.spinner.metric === "sum" && allNumeric) {
+              const sum = nums.reduce((a, b) => a + b, 0);
+              outcome = `Sum: ${sum}`;
+              numericVal = sum;
+            } else if (state.spinner.metric === "match") {
+              const allMatch = labels.every((l) => l === labels[0]);
+              outcome = allMatch ? "Match" : "No Match";
+            }
+          }
+
+          return {
+            rawItems: labels,
+            outcome,
+            numericVal,
+            visualData: { results }
+          };
+        }
+
+        if (exp === "coins") {
+          const { count, sideA, sideB, probA, metric } = state.coins;
+          const flips = [];
+          let countA = 0;
+          for (let i = 0; i < count; i++) {
+            const isA = Math.random() < probA;
+            if (isA) countA++;
+            flips.push(isA ? sideA : sideB);
+          }
+
+          let outcome = "";
+          let numericVal = countA;
+          if (count === 1) {
+            outcome = flips[0];
+          } else if (metric === "countA") {
+            outcome = `${countA} ${sideA}`;
+          } else if (metric === "sequence") {
+            outcome = flips.map((f) => f[0]).join("-");
+          } else {
+            const allSame = flips.every((f) => f === flips[0]);
+            outcome = allSame ? "Match" : "No Match";
+          }
+
+          return {
+            rawItems: flips,
+            outcome,
+            numericVal,
+            visualData: { flips }
+          };
+        }
+
+        if (exp === "cards") {
+          const { drawCount, withReplacement, metric } = state.cards;
+          if (!withReplacement && state.cards.remainingDeck.length < drawCount) {
+            return { error: "Not enough cards left in deck! Click 'Reshuffle / Refill' or switch to With Replacement." };
+          }
+          const pool = withReplacement ? buildFullDeck() : state.cards.remainingDeck;
+          if (pool.length === 0) {
+            return { error: "Card deck is empty! Configure at least 1 card in setup." };
+          }
+
+          const drawn = [];
+          for (let i = 0; i < drawCount; i++) {
+            const idx = Math.floor(Math.random() * pool.length);
+            if (withReplacement) {
+              drawn.push(pool[idx]);
+            } else {
+              drawn.push(pool.splice(idx, 1)[0]);
+            }
+          }
+
+          let outcome = "";
+          let numericVal = null;
+          const allNum = drawn.every((c) => c.numericVal !== null);
+
+          if (metric === "category") {
+            outcome = drawn.map((c) => c.category).join(", ");
+          } else if (metric === "sum" && allNum) {
+            const sum = drawn.reduce((a, c) => a + c.numericVal, 0);
+            outcome = drawCount === 1 ? `${sum}` : `Sum: ${sum}`;
+            numericVal = sum;
+          } else {
+            outcome = drawn.map((c) => c.id).join(", ");
+            if (drawCount === 1 && allNum) numericVal = drawn[0].numericVal;
+          }
+
+          return {
+            rawItems: drawn.map((c) => c.id),
+            outcome,
+            numericVal,
+            visualData: { drawn }
+          };
+        }
+
+        if (exp === "marbles") {
+          const { drawCount, withReplacement, metric } = state.marbles;
+          if (!withReplacement && state.marbles.remainingBag.length < drawCount) {
+            return { error: "Not enough marbles left in bag! Click 'Reshuffle / Refill' or switch to With Replacement." };
+          }
+          const bag = withReplacement ? buildFullMarbleBag() : state.marbles.remainingBag;
+          if (bag.length === 0) {
+            return { error: "Marble bag is empty! Add at least 1 marble in setup." };
+          }
+
+          const drawn = [];
+          for (let i = 0; i < drawCount; i++) {
+            const idx = Math.floor(Math.random() * bag.length);
+            if (withReplacement) {
+              drawn.push(bag[idx]);
+            } else {
+              drawn.push(bag.splice(idx, 1)[0]);
+            }
+          }
+
+          const primaryColor = state.marbles.colors.find((c) => c.count > 0)?.name || "Red";
+          let outcome = "";
+          let numericVal = null;
+
+          if (metric === "sequence") {
+            outcome = drawn.map((m) => m.name).join(" → ");
+          } else if (metric === "primaryCount") {
+            const cnt = drawn.filter((m) => m.name === primaryColor).length;
+            outcome = `${cnt} ${primaryColor}`;
+            numericVal = cnt;
+          } else {
+            // Order ignored combination
+            const sortedNames = drawn.map((m) => m.name).sort();
+            outcome = sortedNames.join(", ");
+          }
+
+          return {
+            rawItems: drawn.map((m) => m.name),
+            outcome,
+            numericVal,
+            visualData: { drawn }
+          };
+        }
+
+        return null;
+      }
+
+      /* ======================================================================
+         5. EXACT THEORETICAL PROBABILITY ENGINE
+         ====================================================================== */
+      function computeTheoreticalDistribution() {
+        const exp = state.activeExp;
+        const dist = new Map();
+
+        if (exp === "dice") {
+          const activeDice = state.dice.items.slice(0, state.dice.count);
+          const allNumeric = activeDice.every((d) =>
+            d.faces.every((f) => !Number.isNaN(Number(f)) && String(f).trim() !== "")
+          );
+          const totalCombos = activeDice.reduce((acc, d) => acc * d.faces.length, 1);
+          const m = state.dice.metric;
+
+          if (activeDice.length === 1) {
+            const d0 = activeDice[0];
+            d0.faces.forEach((f) => {
+              let key = f;
+              if (allNumeric) {
+                const v = Number(f);
+                if (m === "sum" || m === "product" || m === "tuple") key = `${v}`;
+                else if (m === "diff") key = "Diff: 0";
+                else if (m === "max") key = `Max: ${v}`;
+                else if (m === "min") key = `Min: ${v}`;
+              }
+              dist.set(key, (dist.get(key) || 0) + 1 / d0.faces.length);
+            });
+            return dist;
+          }
+
+          if (m === "sum" && allNumeric) {
+            let dp = new Map([[0, 1]]);
+            for (const d of activeDice) {
+              const next = new Map();
+              for (const [sum, ways] of dp.entries()) {
+                for (const f of d.faces) {
+                  const s = sum + Number(f);
+                  next.set(s, (next.get(s) || 0) + ways);
+                }
+              }
+              dp = next;
+            }
+            for (const [sum, ways] of dp.entries()) {
+              dist.set(`Sum: ${sum}`, ways / totalCombos);
+            }
+            return dist;
+          }
+
+          if (totalCombos <= 60000) {
+            const walk = (depth, chosen) => {
+              if (depth === activeDice.length) {
+                let key = "";
+                if (m === "tuple" || !allNumeric) {
+                  key = `(${chosen.join(", ")})`;
+                } else {
+                  const nums = chosen.map(Number);
+                  if (m === "product") key = `Product: ${nums.reduce((a, b) => a * b, 1)}`;
+                  else if (m === "diff") key = `Diff: ${Math.max(...nums) - Math.min(...nums)}`;
+                  else if (m === "max") key = `Max: ${Math.max(...nums)}`;
+                  else if (m === "min") key = `Min: ${Math.min(...nums)}`;
+                }
+                dist.set(key, (dist.get(key) || 0) + 1 / totalCombos);
+                return;
+              }
+              for (const f of activeDice[depth].faces) {
+                chosen.push(f);
+                walk(depth + 1, chosen);
+                chosen.pop();
+              }
+            };
+            walk(0, []);
+            return dist;
+          }
+          return null;
+        }
+
+        if (exp === "spinner") {
+          const activeSpinners = state.spinner.items.slice(0, state.spinner.count);
+          const spDists = activeSpinners.map((sp) => {
+            const valid = sp.sectors.filter((s) => Number(s.weight) > 0);
+            const tot = valid.reduce((a, s) => a + Number(s.weight), 0);
+            if (tot <= 0) return null;
+            return valid.map((s) => ({ label: s.label, prob: Number(s.weight) / tot }));
+          });
+          if (spDists.some((d) => d === null)) return null;
+
+          const allNumeric = spDists.every((d) =>
+            d.every((item) => !Number.isNaN(Number(item.label)) && item.label.trim() !== "")
+          );
+
+          const walk = (depth, labels, prob) => {
+            if (depth === activeSpinners.length) {
+              let key = labels.join(" & ");
+              if (activeSpinners.length > 1) {
+                if (state.spinner.metric === "sum" && allNumeric) {
+                  key = `Sum: ${labels.reduce((a, l) => a + Number(l), 0)}`;
+                } else if (state.spinner.metric === "match") {
+                  key = labels.every((l) => l === labels[0]) ? "Match" : "No Match";
+                }
+              }
+              dist.set(key, (dist.get(key) || 0) + prob);
+              return;
+            }
+            for (const slice of spDists[depth]) {
+              labels.push(slice.label);
+              walk(depth + 1, labels, prob * slice.prob);
+              labels.pop();
+            }
+          };
+          walk(0, [], 1);
+          return dist;
+        }
+
+        if (exp === "coins") {
+          const { count, sideA, sideB, probA, metric } = state.coins;
+          const p = probA;
+          const q = 1 - p;
+
+          if (count === 1) {
+            dist.set(sideA, p);
+            dist.set(sideB, q);
+            return dist;
+          }
+
+          const nCr = (n, r) => {
+            let res = 1;
+            for (let i = 1; i <= r; i++) res = (res * (n - i + 1)) / i;
+            return res;
+          };
+
+          if (metric === "countA") {
+            for (let k = 0; k <= count; k++) {
+              dist.set(`${k} ${sideA}`, nCr(count, k) * Math.pow(p, k) * Math.pow(q, count - k));
+            }
+            return dist;
+          }
+
+          if (metric === "match") {
+            const pMatch = Math.pow(p, count) + Math.pow(q, count);
+            dist.set("Match", pMatch);
+            dist.set("No Match", Math.max(0, 1 - pMatch));
+            return dist;
+          }
+
+          if (metric === "sequence" && count <= 7) {
+            const walk = (d, str, prob) => {
+              if (d === count) {
+                dist.set(str, prob);
+                return;
+              }
+              const sep = d === 0 ? "" : "-";
+              walk(d + 1, str + sep + sideA[0], prob * p);
+              walk(d + 1, str + sep + sideB[0], prob * q);
+            };
+            walk(0, "", 1);
+            return dist;
+          }
+          return null;
+        }
+
+        if (exp === "cards") {
+          const { drawCount, withReplacement, metric } = state.cards;
+          const deck = buildFullDeck();
+          if (deck.length === 0) return null;
+          const allNum = deck.every((c) => c.numericVal !== null);
+
+          if (drawCount === 1) {
+            deck.forEach((c) => {
+              const key = metric === "category" ? c.category : metric === "sum" && allNum ? `${c.numericVal}` : c.id;
+              dist.set(key, (dist.get(key) || 0) + 1 / deck.length);
+            });
+            return dist;
+          }
+
+          if (metric === "sum" && allNum && withReplacement && drawCount <= 4 && deck.length <= 30) {
+            let dp = new Map([[0, 1]]);
+            for (let d = 0; d < drawCount; d++) {
+              const next = new Map();
+              for (const [sum, ways] of dp.entries()) {
+                for (const c of deck) {
+                  const s = sum + c.numericVal;
+                  next.set(s, (next.get(s) || 0) + ways);
+                }
+              }
+              dp = next;
+            }
+            const tot = Math.pow(deck.length, drawCount);
+            for (const [sum, ways] of dp.entries()) {
+              dist.set(`Sum: ${sum}`, ways / tot);
+            }
+            return dist;
+          }
+
+          if (metric === "category" && drawCount <= 3) {
+            const catCounts = new Map();
+            deck.forEach((c) => catCounts.set(c.category, (catCounts.get(c.category) || 0) + 1));
+            const cats = Array.from(catCounts.keys());
+
+            const walk = (depth, chosen, remCounts, remTotal, prob) => {
+              if (depth === drawCount) {
+                const key = chosen.join(", ");
+                dist.set(key, (dist.get(key) || 0) + prob);
+                return;
+              }
+              for (const cat of cats) {
+                const avail = remCounts.get(cat) || 0;
+                if (avail <= 0) continue;
+                const p = avail / remTotal;
+                const nextCounts = new Map(remCounts);
+                if (!withReplacement) nextCounts.set(cat, avail - 1);
+                chosen.push(cat);
+                walk(depth + 1, chosen, nextCounts, withReplacement ? remTotal : remTotal - 1, prob * p);
+                chosen.pop();
+              }
+            };
+            walk(0, [], catCounts, deck.length, 1);
+            return dist;
+          }
+          return null;
+        }
+
+        if (exp === "marbles") {
+          const { drawCount, withReplacement, metric } = state.marbles;
+          const activeColors = state.marbles.colors.filter((c) => c.count > 0);
+          const totalBag = activeColors.reduce((a, c) => a + c.count, 0);
+          if (totalBag === 0 || (!withReplacement && drawCount > totalBag)) return null;
+
+          const primaryColor = activeColors[0].name;
+          const initCounts = new Map(activeColors.map((c) => [c.name, c.count]));
+
+          if (drawCount <= 5) {
+            const walk = (depth, chosen, counts, remTotal, prob) => {
+              if (depth === drawCount) {
+                let key = "";
+                if (metric === "sequence") {
+                  key = chosen.join(" → ");
+                } else if (metric === "primaryCount") {
+                  const cnt = chosen.filter((x) => x === primaryColor).length;
+                  key = `${cnt} ${primaryColor}`;
+                } else {
+                  key = [...chosen].sort().join(", ");
+                }
+                dist.set(key, (dist.get(key) || 0) + prob);
+                return;
+              }
+              for (const c of activeColors) {
+                const avail = counts.get(c.name) || 0;
+                if (avail <= 0) continue;
+                const p = avail / remTotal;
+                const nextCounts = new Map(counts);
+                if (!withReplacement) nextCounts.set(c.name, avail - 1);
+                chosen.push(c.name);
+                walk(depth + 1, chosen, nextCounts, withReplacement ? remTotal : remTotal - 1, prob * p);
+                chosen.pop();
+              }
+            };
+            walk(0, [], initCounts, totalBag, 1);
+            return dist;
+          }
+          return null;
+        }
+
+        return null;
+      }
+
+      /* ======================================================================
+         6. ANIMATION & SIMULATION CONTROLLERS
+         ====================================================================== */
+      function triggerAnimatedTrial(modeLabel = "Manual") {
+        if (state.isAnimating) return;
+
+        const res = runSingleTrialLogic();
+        if (!res || res.error) {
+          stopAutoRun();
+          showToast(res?.error || "Cannot execute trial.");
+          return;
+        }
+
+        if (state.activeExp === "spinner") {
+          animateSpinners(res, modeLabel);
+          return;
+        }
+
+        state.isAnimating = true;
+        if (state.activeExp === "dice") sound.dice();
+        if (state.activeExp === "coins") sound.coin();
+        if (state.activeExp === "cards") sound.card();
+        if (state.activeExp === "marbles") sound.marble();
+
+        state.lastResult = res;
+        renderStage(true);
+
+        const animDelay = state.autoTimer ? 160 : 340;
+        setTimeout(() => {
+          state.trials.push({
+            id: state.trials.length + 1,
+            rawItems: res.rawItems,
+            outcome: res.outcome,
+            numericVal: res.numericVal,
+            modeLabel
+          });
+          state.isAnimating = false;
+          updateAllViews();
+        }, animDelay);
+      }
+
+      function animateSpinners(res, modeLabel) {
+        state.isAnimating = true;
+        const { results } = res.visualData;
+        const activeSpinners = state.spinner.items.slice(0, state.spinner.count);
+
+        const plans = results.map((r, idx) => {
+          let startFrac = 0;
+          for (let i = 0; i < r.chosenIdx; i++) {
+            startFrac += Number(r.sectors[i].weight) / r.totalW;
+          }
+          const sliceFrac = Number(r.sectors[r.chosenIdx].weight) / r.totalW;
+          const offsetInSlice = (0.18 + Math.random() * 0.64) * sliceFrac;
+          const targetDeg = (startFrac + offsetInSlice) * 360;
+
+          const desiredMod = (270 - targetDeg + 3600) % 360;
+          const currentMod = ((activeSpinners[idx].angle % 360) + 360) % 360;
+          const delta = (desiredMod - currentMod + 360) % 360;
+          const totalSpin = 360 * (3 + idx) + delta;
+
+          return {
+            startAngle: activeSpinners[idx].angle,
+            endAngle: activeSpinners[idx].angle + totalSpin,
+            totalSpin,
+            sectors: r.sectors,
+            totalW: r.totalW,
+            lastSlice: -1
+          };
+        });
+
+        const duration = state.autoTimer ? 450 : 1150;
+        const t0 = performance.now();
+        const pointers = document.querySelectorAll(".spinner-pointer");
+
+        function frame(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const ease = 1 - Math.pow(1 - p, 3);
+
+          plans.forEach((plan, idx) => {
+            activeSpinners[idx].angle = plan.startAngle + plan.totalSpin * ease;
+            drawSpinnerCanvas(idx);
+
+            const norm = ((270 - (activeSpinners[idx].angle % 360)) + 3600) % 360;
+            let acc = 0;
+            let sliceIdx = 0;
+            for (let i = 0; i < plan.sectors.length; i++) {
+              acc += (Number(plan.sectors[i].weight) / plan.totalW) * 360;
+              if (norm <= acc) {
+                sliceIdx = i;
+                break;
+              }
+            }
+            if (sliceIdx !== plan.lastSlice) {
+              plan.lastSlice = sliceIdx;
+              if (idx === 0) sound.tick(520 + (1 - p) * 240);
+              const ptr = pointers[idx];
+              if (ptr) {
+                ptr.classList.add("tick");
+                setTimeout(() => ptr.classList.remove("tick"), 45);
+              }
+            }
+          });
+
+          if (p < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            plans.forEach((plan, idx) => {
+              activeSpinners[idx].angle = plan.endAngle % 360;
+            });
+            state.lastResult = res;
+            state.trials.push({
+              id: state.trials.length + 1,
+              rawItems: res.rawItems,
+              outcome: res.outcome,
+              numericVal: res.numericVal,
+              modeLabel
+            });
+            state.isAnimating = false;
+            updateAllViews();
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      function runBatchTrials(n) {
+        stopAutoRun();
+        if (state.isAnimating) return;
+
+        const count = Math.max(1, Math.min(25000, Math.floor(Number(n) || 1)));
+        let ran = 0;
+        let lastRes = null;
+
+        for (let i = 0; i < count; i++) {
+          const res = runSingleTrialLogic();
+          if (!res || res.error) {
+            if (ran === 0) {
+              showToast(res?.error || "Cannot run simulation.");
+            } else {
+              showToast(`Stopped after ${ran} trials: pool exhausted.`);
+            }
+            break;
+          }
+          ran++;
+          lastRes = res;
+          state.trials.push({
+            id: state.trials.length + 1,
+            rawItems: res.rawItems,
+            outcome: res.outcome,
+            numericVal: res.numericVal,
+            modeLabel: `Batch (${count})`
+          });
+        }
+
+        if (ran > 0) {
+          state.lastResult = lastRes;
+          sound.batchDone();
+          updateAllViews();
+        }
+      }
+
+      function toggleAutoRun() {
+        if (state.autoTimer) {
+          stopAutoRun();
+          return;
+        }
+        const btn = document.getElementById("autoRunBtn");
+        btn.textContent = "⏸ Pause Auto";
+        btn.classList.add("auto-active");
+
+        const intervalMs = Number(document.getElementById("autoSpeedSelect").value) || 220;
+        triggerAnimatedTrial("Auto-Run");
+        state.autoTimer = setInterval(() => {
+          if (!state.isAnimating) {
+            triggerAnimatedTrial("Auto-Run");
+          }
+        }, intervalMs);
+      }
+
+      /* ======================================================================
+         7. RENDERING: CONFIGURATION PANELS (LEFT COLUMN)
+         ====================================================================== */
+      function renderConfigPanel() {
+        const container = document.getElementById("configContainer");
+        const exp = state.activeExp;
+
+        if (exp === "dice") {
+          if (state.dice.selectedIdx >= state.dice.count) state.dice.selectedIdx = 0;
+          const sel = state.dice.selectedIdx;
+          const activeDie = state.dice.items[sel];
+          const sidePresets = [4, 6, 8, 10, 12, 20];
+
+          container.innerHTML = `
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="diceCountInp">Number of Dice (1–6)</label>
+                <input type="number" id="diceCountInp" min="1" max="6" value="${state.dice.count}" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="diceMetricSel">Outcome Metric</label>
+                <select id="diceMetricSel">
+                  <option value="sum" ${state.dice.metric === "sum" ? "selected" : ""}>Sum</option>
+                  <option value="product" ${state.dice.metric === "product" ? "selected" : ""}>Product</option>
+                  <option value="diff" ${state.dice.metric === "diff" ? "selected" : ""}>Absolute Difference</option>
+                  <option value="max" ${state.dice.metric === "max" ? "selected" : ""}>Maximum</option>
+                  <option value="min" ${state.dice.metric === "min" ? "selected" : ""}>Minimum</option>
+                  <option value="tuple" ${state.dice.metric === "tuple" ? "selected" : ""}>Individual Faces</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">
+                <span>Select Die to Edit</span>
+                ${state.dice.count > 1 ? `<button type="button" class="sm" id="copyDie1Btn">Copy Die 1 to All</button>` : ""}
+              </label>
+              <div class="sub-tabs" id="dieSubTabs">
+                ${Array.from({ length: state.dice.count }, (_, idx) => {
+                  const d = state.dice.items[idx];
+                  return `<button type="button" class="sub-tab ${idx === sel ? "active" : ""}" data-idx="${idx}">Die ${idx + 1} (d${d.sides})</button>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">Die ${sel + 1} Type</label>
+                <div class="chip-grid" id="dieSidesChips">
+                  ${sidePresets
+                    .map((s) => `<button type="button" class="chip ${activeDie.sides === s ? "selected" : ""}" data-sides="${s}">d${s}</button>`)
+                    .join("")}
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Die ${sel + 1} Color</label>
+                <div class="chip-grid" id="dieThemeChips">
+                  ${DIE_THEMES.map(
+                    (t, tIdx) => `<button type="button" class="chip ${activeDie.themeIdx === tIdx ? "selected" : ""}" data-tidx="${tIdx}">${t.name}</button>`
+                  ).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">
+                <span>Die ${sel + 1} Faces</span>
+                <span>
+                  <button type="button" class="sm" id="resetFacesBtn">1..${activeDie.sides}</button>
+                  <button type="button" class="sm" id="evenOddFacesBtn">Even/Odd</button>
+                </span>
+              </label>
+              <div class="face-grid">
+                ${activeDie.faces
+                  .map(
+                    (val, idx) => `
+                  <div class="face-cell">
+                    <span>Face ${idx + 1}</span>
+                    <input type="text" maxlength="8" class="die-face-inp" data-idx="${idx}" value="${escapeHtml(val)}" />
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+              <span class="helper-text">Enter numbers or custom labels (e.g., Win, Lose, 2, 4).</span>
+            </div>
+          `;
+
+          document.getElementById("diceCountInp").addEventListener("change", (e) => {
+            state.dice.count = Math.max(1, Math.min(6, Number(e.target.value) || 1));
+            resetAllTrials();
+            renderConfigPanel();
+          });
+
+          document.getElementById("diceMetricSel").addEventListener("change", (e) => {
+            state.dice.metric = e.target.value;
+            resetAllTrials();
+          });
+
+          container.querySelectorAll("#dieSubTabs .sub-tab").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.dice.selectedIdx = Number(btn.dataset.idx);
+              renderConfigPanel();
+            });
+          });
+
+          const copyBtn = document.getElementById("copyDie1Btn");
+          if (copyBtn) {
+            copyBtn.addEventListener("click", () => {
+              const d0 = state.dice.items[0];
+              for (let i = 1; i < state.dice.count; i++) {
+                state.dice.items[i].sides = d0.sides;
+                state.dice.items[i].faces = [...d0.faces];
+              }
+              resetAllTrials();
+              renderConfigPanel();
+              showToast("Copied Die 1 faces to all dice!");
+            });
+          }
+
+          container.querySelectorAll("#dieSidesChips .chip").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const s = Number(btn.dataset.sides);
+              activeDie.sides = s;
+              activeDie.faces = Array.from({ length: s }, (_, i) => String(i + 1));
+              resetAllTrials();
+              renderConfigPanel();
+            });
+          });
+
+          container.querySelectorAll("#dieThemeChips .chip").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              activeDie.themeIdx = Number(btn.dataset.tidx);
+              renderStage(false);
+              renderConfigPanel();
+            });
+          });
+
+          document.getElementById("resetFacesBtn").addEventListener("click", () => {
+            activeDie.faces = Array.from({ length: activeDie.sides }, (_, i) => String(i + 1));
+            resetAllTrials();
+            renderConfigPanel();
+          });
+
+          document.getElementById("evenOddFacesBtn").addEventListener("click", () => {
+            activeDie.faces = Array.from({ length: activeDie.sides }, (_, i) => ((i + 1) % 2 === 0 ? "Even" : "Odd"));
+            state.dice.metric = "tuple";
+            resetAllTrials();
+            renderConfigPanel();
+          });
+
+          container.querySelectorAll(".die-face-inp").forEach((inp) => {
+            inp.addEventListener("input", (e) => {
+              activeDie.faces[Number(e.target.dataset.idx)] = e.target.value || "0";
+              resetAllTrials();
+            });
+          });
+        }
+
+        if (exp === "spinner") {
+          if (state.spinner.selectedIdx >= state.spinner.count) state.spinner.selectedIdx = 0;
+          const sel = state.spinner.selectedIdx;
+          const activeSp = state.spinner.items[sel];
+          const totalW = activeSp.sectors.reduce((a, s) => a + (Number(s.weight) || 0), 0);
+
+          container.innerHTML = `
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="spCountSel">Active Spinners</label>
+                <select id="spCountSel">
+                  <option value="1" ${state.spinner.count === 1 ? "selected" : ""}>1 Spinner</option>
+                  <option value="2" ${state.spinner.count === 2 ? "selected" : ""}>2 Spinners</option>
+                  <option value="3" ${state.spinner.count === 3 ? "selected" : ""}>3 Spinners</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="spMetricSel">Outcome Metric</label>
+                <select id="spMetricSel" ${state.spinner.count === 1 ? "disabled" : ""}>
+                  <option value="combined" ${state.spinner.metric === "combined" ? "selected" : ""}>Combined Results</option>
+                  <option value="sum" ${state.spinner.metric === "sum" ? "selected" : ""}>Numeric Sum</option>
+                  <option value="match" ${state.spinner.metric === "match" ? "selected" : ""}>All Matching?</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">
+                <span>Configure Spinner</span>
+                ${state.spinner.count > 1 ? `<button type="button" class="sm" id="copySp1Btn">Copy Spinner 1 to All</button>` : ""}
+              </label>
+              <div class="sub-tabs" id="spSubTabs">
+                ${Array.from({ length: state.spinner.count }, (_, idx) => {
+                  return `<button type="button" class="sub-tab ${idx === sel ? "active" : ""}" data-idx="${idx}">Spinner ${idx + 1}</button>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">
+                <span>Spinner ${sel + 1} Sectors (${activeSp.sectors.length})</span>
+                <button type="button" class="sm" id="addSecBtn">+ Add Sector</button>
+              </label>
+              <div class="sector-list">
+                ${activeSp.sectors
+                  .map(
+                    (sec, idx) => `
+                  <div class="sector-row">
+                    <input type="color" class="sec-color-inp" data-idx="${idx}" value="${sec.color}" title="Sector Color" />
+                    <input type="text" class="sec-label-inp" data-idx="${idx}" value="${escapeHtml(sec.label)}" placeholder="Label" />
+                    <input type="number" class="sec-weight-inp" data-idx="${idx}" min="1" max="100" value="${sec.weight}" title="Relative Weight" />
+                    <button type="button" class="sm danger-soft sec-del-btn" data-idx="${idx}" ${
+                      activeSp.sectors.length <= 2 ? "disabled" : ""
+                    }>✕</button>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+              <span class="helper-text">Color | Label | Relative Weight (Total weight = ${totalW})</span>
+            </div>
+          `;
+
+          document.getElementById("spCountSel").addEventListener("change", (e) => {
+            state.spinner.count = Number(e.target.value);
+            resetAllTrials();
+            renderConfigPanel();
+          });
+
+          document.getElementById("spMetricSel").addEventListener("change", (e) => {
+            state.spinner.metric = e.target.value;
+            resetAllTrials();
+          });
+
+          container.querySelectorAll("#spSubTabs .sub-tab").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.spinner.selectedIdx = Number(btn.dataset.idx);
+              renderConfigPanel();
+            });
+          });
+
+          const copySpBtn = document.getElementById("copySp1Btn");
+          if (copySpBtn) {
+            copySpBtn.addEventListener("click", () => {
+              const s0 = state.spinner.items[0];
+              for (let i = 1; i < state.spinner.count; i++) {
+                state.spinner.items[i].sectors = s0.sectors.map((s) => ({ ...s }));
+              }
+              resetAllTrials();
+              renderConfigPanel();
+              showToast("Copied Spinner 1 sectors to all spinners!");
+            });
+          }
+
+          document.getElementById("addSecBtn").addEventListener("click", () => {
+            const extraColors = ["#8b5cf6", "#ec4899", "#06b6d4", "#84cc16", "#f97316"];
+            activeSp.sectors.push({
+              label: `Slice ${activeSp.sectors.length + 1}`,
+              color: extraColors[activeSp.sectors.length % extraColors.length],
+              weight: 1
+            });
+            resetAllTrials();
+            renderConfigPanel();
+          });
+
+          container.querySelectorAll(".sec-color-inp").forEach((inp) => {
+            inp.addEventListener("input", (e) => {
+              activeSp.sectors[Number(e.target.dataset.idx)].color = e.target.value;
+              drawSpinnerCanvas(sel);
+            });
+          });
+
+          container.querySelectorAll(".sec-label-inp").forEach((inp) => {
+            inp.addEventListener("input", (e) => {
+              activeSp.sectors[Number(e.target.dataset.idx)].label = e.target.value || "Slice";
+              resetAllTrials();
+            });
+          });
+
+          container.querySelectorAll(".sec-weight-inp").forEach((inp) => {
+            inp.addEventListener("change", (e) => {
+              activeSp.sectors[Number(e.target.dataset.idx)].weight = Math.max(1, Number(e.target.value) || 1);
+              resetAllTrials();
+              renderConfigPanel();
+            });
+          });
+
+          container.querySelectorAll(".sec-del-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              if (activeSp.sectors.length <= 2) return;
+              activeSp.sectors.splice(Number(e.target.dataset.idx), 1);
+              resetAllTrials();
+              renderConfigPanel();
+            });
+          });
+        }
+
+        if (exp === "coins") {
+          const pct = Math.round(state.coins.probA * 100);
+          container.innerHTML = `
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="coinCountInp">Coins per Trial (1–10)</label>
+                <input type="number" id="coinCountInp" min="1" max="10" value="${state.coins.count}" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="coinMetricSel">Outcome Metric</label>
+                <select id="coinMetricSel">
+                  <option value="countA" ${state.coins.metric === "countA" ? "selected" : ""}>Count of ${escapeHtml(state.coins.sideA)}</option>
+                  <option value="sequence" ${state.coins.metric === "sequence" ? "selected" : ""}>Exact Sequence</option>
+                  <option value="match" ${state.coins.metric === "match" ? "selected" : ""}>All Matching?</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="sideAInp">Side A Label</label>
+                <input type="text" id="sideAInp" maxlength="10" value="${escapeHtml(state.coins.sideA)}" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="sideBInp">Side B Label</label>
+                <input type="text" id="sideBInp" maxlength="10" value="${escapeHtml(state.coins.sideB)}" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="coinBiasRange">
+                <span>Bias: P(${escapeHtml(state.coins.sideA)})</span>
+                <span class="mono">${pct}% / ${100 - pct}%</span>
+              </label>
+              <input type="range" id="coinBiasRange" min="0" max="100" step="5" value="${pct}" />
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="helper-text">50% = Fair Coin</span>
+                <button type="button" class="sm" id="fairCoinBtn">Reset Fair (50%)</button>
+              </div>
+            </div>
+          `;
+
+          document.getElementById("coinCountInp").addEventListener("change", (e) => {
+            state.coins.count = Math.max(1, Math.min(10, Number(e.target.value) || 1));
+            resetAllTrials();
+            renderConfigPanel();
+          });
+
+          document.getElementById("coinMetricSel").addEventListener("change", (e) => {
+            state.coins.metric = e.target.value;
+            resetAllTrials();
+          });
+
+          document.getElementById("sideAInp").addEventListener("input", (e) => {
+            state.coins.sideA = e.target.value || "Heads";
+            resetAllTrials();
+          });
+
+          document.getElementById("sideBInp").addEventListener("input", (e) => {
+            state.coins.sideB = e.target.value || "Tails";
+            resetAllTrials();
+          });
+
+          document.getElementById("coinBiasRange").addEventListener("input", (e) => {
+            state.coins.probA = Number(e.target.value) / 100;
+            resetAllTrials();
+            renderConfigPanel();
+          });
+
+          document.getElementById("fairCoinBtn").addEventListener("click", () => {
+            state.coins.probA = 0.5;
+            resetAllTrials();
+            renderConfigPanel();
+          });
+        }
+
+        if (exp === "cards") {
+          const mode = state.cards.deckMode;
+          const fullDeck = buildFullDeck();
+
+          let modeHtml = "";
+          if (mode === "standard") {
+            modeHtml = `
+              <div class="field-group">
+                <label class="field-label">Active Suits</label>
+                <div class="chip-grid" id="suitChips">
+                  ${SUITS.map(
+                    (s) => `<button type="button" class="chip ${state.cards.suits.includes(s.id) ? "selected" : ""}" data-suit="${s.id}">${s.symbol} ${s.name}</button>`
+                  ).join("")}
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">
+                  <span>Active Ranks</span>
+                  <span>
+                    <button type="button" class="sm" id="allRanksBtn">All</button>
+                    <button type="button" class="sm" id="faceRanksBtn">Face/A</button>
+                  </span>
+                </label>
+                <div class="chip-grid" id="rankChips">
+                  ${RANKS.map(
+                    (r) => `<button type="button" class="chip ${state.cards.ranks.includes(r) ? "selected" : ""}" data-rank="${r}">${r}</button>`
+                  ).join("")}
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="jokerCountInp">Jokers in Deck (0–4)</label>
+                <input type="number" id="jokerCountInp" min="0" max="4" value="${state.cards.jokerCount}" />
+              </div>
+            `;
+          } else if (mode === "numbers") {
+            modeHtml = `
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="numStartInp">Start Number</label>
+                  <input type="number" id="numStartInp" min="-100" max="500" value="${state.cards.numStart}" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="numEndInp">End Number (N)</label>
+                  <input type="number" id="numEndInp" min="-100" max="500" value="${state.cards.numEnd}" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="numCopiesInp">Copies per Number</label>
+                <input type="number" id="numCopiesInp" min="1" max="20" value="${state.cards.numCopies}" />
+              </div>
+            `;
+          } else if (mode === "letters") {
+            modeHtml = `
+              <div class="field-group">
+                <label class="field-label" for="letterDeckInp">
+                  <span>Letters / Tokens (Comma-separated)</span>
+                </label>
+                <input type="text" id="letterDeckInp" value="${escapeHtml(state.cards.letterInput)}" placeholder="e.g. A, A, B, C, E, E" />
+                <div class="chip-grid" style="margin-top:4px;">
+                  <button type="button" class="sm" id="presetWordBtn">PROBABILITY</button>
+                  <button type="button" class="sm" id="presetVowelsBtn">A, E, I, O, U</button>
+                  <button type="button" class="sm" id="presetAlphaBtn">A–Z Alphabet</button>
+                </div>
+              </div>
+            `;
+          }
+
+          container.innerHTML = `
+            <div class="field-group">
+              <label class="field-label">Deck Mode</label>
+              <div class="sub-tabs" id="deckModeTabs">
+                <button type="button" class="sub-tab ${mode === "standard" ? "active" : ""}" data-mode="standard">Standard 52</button>
+                <button type="button" class="sub-tab ${mode === "numbers" ? "active" : ""}" data-mode="numbers">Numbers 1..N</button>
+                <button type="button" class="sub-tab ${mode === "letters" ? "active" : ""}" data-mode="letters">Letters / Tokens</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="cardDrawInp">Cards Drawn (1–10)</label>
+                <input type="number" id="cardDrawInp" min="1" max="10" value="${state.cards.drawCount}" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cardReplSel">Sampling Mode</label>
+                <select id="cardReplSel">
+                  <option value="false" ${!state.cards.withReplacement ? "selected" : ""}>Without Replacement</option>
+                  <option value="true" ${state.cards.withReplacement ? "selected" : ""}>With Replacement</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cardMetricSel">Outcome Metric</label>
+              <select id="cardMetricSel">
+                <option value="category" ${state.cards.metric === "category" ? "selected" : ""}>
+                  ${mode === "standard" ? "Suit" : mode === "numbers" ? "Even / Odd" : "Vowel / Consonant"}
+                </option>
+                <option value="exact" ${state.cards.metric === "exact" ? "selected" : ""}>Exact Card(s) Drawn</option>
+                <option value="sum" ${state.cards.metric === "sum" ? "selected" : ""}>Numeric Sum</option>
+              </select>
+            </div>
+
+            ${modeHtml}
+
+            <div class="field-group">
+              <label class="field-label">Deck Preview (${fullDeck.length} cards)</label>
+              <div class="deck-preview-box">
+                ${fullDeck
+                  .slice(0, 60)
+                  .map((c) => `<span class="mini-pill">${escapeHtml(c.id)}</span>`)
+                  .join("")}
+                ${fullDeck.length > 60 ? `<span class="helper-text">+${fullDeck.length - 60} more</span>` : ""}
+              </div>
+            </div>
+          `;
+
+          container.querySelectorAll("#deckModeTabs .sub-tab").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.cards.deckMode = btn.dataset.mode;
+              resetAllTrials();
+              renderConfigPanel();
+            });
+          });
+
+          document.getElementById("cardDrawInp").addEventListener("change", (e) => {
+            state.cards.drawCount = Math.max(1, Math.min(10, Number(e.target.value) || 1));
+            resetAllTrials();
+          });
+
+          document.getElementById("cardReplSel").addEventListener("change", (e) => {
+            state.cards.withReplacement = e.target.value === "true";
+            resetAllTrials();
+          });
+
+          document.getElementById("cardMetricSel").addEventListener("change", (e) => {
+            state.cards.metric = e.target.value;
+            resetAllTrials();
+          });
+
+          if (mode === "standard") {
+            container.querySelectorAll("#suitChips .chip").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const s = btn.dataset.suit;
+                if (state.cards.suits.includes(s)) {
+                  if (state.cards.suits.length > 1) state.cards.suits = state.cards.suits.filter((x) => x !== s);
+                } else {
+                  state.cards.suits.push(s);
+                }
+                resetAllTrials();
+                renderConfigPanel();
+              });
+            });
+
+            container.querySelectorAll("#rankChips .chip").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const r = btn.dataset.rank;
+                if (state.cards.ranks.includes(r)) {
+                  if (state.cards.ranks.length > 1) state.cards.ranks = state.cards.ranks.filter((x) => x !== r);
+                } else {
+                  state.cards.ranks.push(r);
+                }
+                resetAllTrials();
+                renderConfigPanel();
+              });
+            });
+
+            document.getElementById("allRanksBtn").addEventListener("click", () => {
+              state.cards.ranks = [...RANKS];
+              resetAllTrials();
+              renderConfigPanel();
+            });
+
+            document.getElementById("faceRanksBtn").addEventListener("click", () => {
+              state.cards.ranks = ["A", "J", "Q", "K"];
+              resetAllTrials();
+              renderConfigPanel();
+            });
+
+            document.getElementById("jokerCountInp").addEventListener("change", (e) => {
+              state.cards.jokerCount = Math.max(0, Math.min(4, Number(e.target.value) || 0));
+              resetAllTrials();
+              renderConfigPanel();
+            });
+          } else if (mode === "numbers") {
+            document.getElementById("numStartInp").addEventListener("change", (e) => {
+              state.cards.numStart = Number(e.target.value) || 1;
+              if (state.cards.numEnd < state.cards.numStart) state.cards.numEnd = state.cards.numStart;
+              resetAllTrials();
+              renderConfigPanel();
+            });
+            document.getElementById("numEndInp").addEventListener("change", (e) => {
+              state.cards.numEnd = Math.max(state.cards.numStart, Number(e.target.value) || 10);
+              resetAllTrials();
+              renderConfigPanel();
+            });
+            document.getElementById("numCopiesInp").addEventListener("change", (e) => {
+              state.cards.numCopies = Math.max(1, Math.min(20, Number(e.target.value) || 1));
+              resetAllTrials();
+              renderConfigPanel();
+            });
+          } else if (mode === "letters") {
+            document.getElementById("letterDeckInp").addEventListener("input", (e) => {
+              state.cards.letterInput = e.target.value;
+              resetAllTrials();
+              const preview = container.querySelector(".deck-preview-box");
+              const updated = buildFullDeck();
+              if (preview) {
+                preview.innerHTML = updated
+                  .slice(0, 60)
+                  .map((c) => `<span class="mini-pill">${escapeHtml(c.id)}</span>`)
+                  .join("");
+              }
+            });
+            document.getElementById("presetWordBtn").addEventListener("click", () => {
+              state.cards.letterInput = "P, R, O, B, A, B, I, L, I, T, Y";
+              resetAllTrials();
+              renderConfigPanel();
+            });
+            document.getElementById("presetVowelsBtn").addEventListener("click", () => {
+              state.cards.letterInput = "A, A, E, E, E, I, I, O, O, U";
+              resetAllTrials();
+              renderConfigPanel();
+            });
+            document.getElementById("presetAlphaBtn").addEventListener("click", () => {
+              state.cards.letterInput = "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z";
+              resetAllTrials();
+              renderConfigPanel();
+            });
+          }
+        }
+
+        if (exp === "marbles") {
+          const totalBag = state.marbles.colors.reduce((a, c) => a + c.count, 0);
+          const primaryName = state.marbles.colors.find((c) => c.count > 0)?.name || "Red";
+
+          container.innerHTML = `
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="marbleDrawInp">Marbles Drawn (1–8)</label>
+                <input type="number" id="marbleDrawInp" min="1" max="8" value="${state.marbles.drawCount}" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="marbleReplSel">Sampling Mode</label>
+                <select id="marbleReplSel">
+                  <option value="false" ${!state.marbles.withReplacement ? "selected" : ""}>Without Replacement</option>
+                  <option value="true" ${state.marbles.withReplacement ? "selected" : ""}>With Replacement</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="marbleMetricSel">Outcome Metric</label>
+              <select id="marbleMetricSel">
+                <option value="combo" ${state.marbles.metric === "combo" ? "selected" : ""}>Color Combination (Order Ignored)</option>
+                <option value="sequence" ${state.marbles.metric === "sequence" ? "selected" : ""}>Exact Sequence (Order Matters)</option>
+                <option value="primaryCount" ${state.marbles.metric === "primaryCount" ? "selected" : ""}>Count of ${escapeHtml(primaryName)}</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">
+                <span>Bag Contents (${totalBag} total)</span>
+              </label>
+              <div class="marble-list">
+                ${state.marbles.colors
+                  .map(
+                    (c, idx) => `
+                  <div class="marble-row">
+                    <span class="marble-swatch" style="background:${c.hex};"></span>
+                    <span style="font-size:0.82rem; font-weight:600;">${escapeHtml(c.name)}</span>
+                    <button type="button" class="sm m-dec-btn" data-idx="${idx}">−</button>
+                    <input type="number" class="m-cnt-inp" data-idx="${idx}" min="0" max="50" value="${c.count}" style="padding:0.25rem; text-align:center;" />
+                    <button type="button" class="sm m-inc-btn" data-idx="${idx}">+</button>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `;
+
+          document.getElementById("marbleDrawInp").addEventListener("change", (e) => {
+            state.marbles.drawCount = Math.max(1, Math.min(8, Number(e.target.value) || 1));
+            resetAllTrials();
+          });
+
+          document.getElementById("marbleReplSel").addEventListener("change", (e) => {
+            state.marbles.withReplacement = e.target.value === "true";
+            resetAllTrials();
+          });
+
+          document.getElementById("marbleMetricSel").addEventListener("change", (e) => {
+            state.marbles.metric = e.target.value;
+            resetAllTrials();
+          });
+
+          container.querySelectorAll(".m-dec-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const i = Number(btn.dataset.idx);
+              state.marbles.colors[i].count = Math.max(0, state.marbles.colors[i].count - 1);
+              resetAllTrials();
+              renderConfigPanel();
+            });
+          });
+
+          container.querySelectorAll(".m-inc-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const i = Number(btn.dataset.idx);
+              state.marbles.colors[i].count = Math.min(50, state.marbles.colors[i].count + 1);
+              resetAllTrials();
+              renderConfigPanel();
+            });
+          });
+
+          container.querySelectorAll(".m-cnt-inp").forEach((inp) => {
+            inp.addEventListener("change", (e) => {
+              const i = Number(e.target.dataset.idx);
+              state.marbles.colors[i].count = Math.max(0, Math.min(50, Number(e.target.value) || 0));
+              resetAllTrials();
+              renderConfigPanel();
+            });
+          });
+        }
+      }
+
+      /* ======================================================================
+         8. RENDERING: PHYSICAL SIMULATION STAGE
+         ====================================================================== */
+      function renderPipFace(val) {
+        const n = Number(val);
+        const pipPositions = {
+          1: [4],
+          2: [0, 8],
+          3: [0, 4, 8],
+          4: [0, 2, 6, 8],
+          5: [0, 2, 4, 6, 8],
+          6: [0, 2, 3, 5, 6, 8]
+        };
+        const active = pipPositions[n];
+        if (!active) return `<span>${escapeHtml(String(val))}</span>`;
+
+        let html = `<div class="pip-grid">`;
+        for (let i = 0; i < 9; i++) {
+          if (active.includes(i)) {
+            html += `<span class="pip ${n === 1 ? "ace-red" : ""}"></span>`;
+          } else {
+            html += `<span></span>`;
+          }
+        }
+        html += `</div>`;
+        return html;
+      }
+
+      function drawSpinnerCanvas(idx) {
+        const canvas = document.getElementById(`spCanvas_${idx}`);
+        if (!canvas) return;
+        const sp = state.spinner.items[idx];
+        if (!sp) return;
+
+        const ctx = canvas.getContext("2d");
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const r = cx - 4;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const sectors = sp.sectors.filter((s) => Number(s.weight) > 0);
+        const totalW = sectors.reduce((a, s) => a + Number(s.weight), 0);
+        if (totalW <= 0) return;
+
+        let curRad = (sp.angle * Math.PI) / 180;
+
+        sectors.forEach((sec) => {
+          const sliceRad = (Number(sec.weight) / totalW) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, curRad, curRad + sliceRad);
+          ctx.closePath();
+          ctx.fillStyle = sec.color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(curRad + sliceRad / 2);
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 13px sans-serif";
+          ctx.shadowColor = "rgba(0,0,0,0.75)";
+          ctx.shadowBlur = 4;
+          ctx.fillText(sec.label.slice(0, 12), r - 14, 5);
+          ctx.restore();
+
+          curRad += sliceRad;
+        });
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+        ctx.fillStyle = "#0f172a";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#f8fafc";
+        ctx.stroke();
+      }
+
+      function renderStage(animate = false) {
+        const arena = document.getElementById("stageArena");
+        const titlePill = document.getElementById("stageTitlePill");
+        const statusPill = document.getElementById("stageStatusPill");
+        const refillBtn = document.getElementById("refillPoolBtn");
+        const banner = document.getElementById("stageBanner");
+        const exp = state.activeExp;
+
+        refillBtn.style.display = "none";
+
+        if (exp === "dice") {
+          const activeDice = state.dice.items.slice(0, state.dice.count);
+          const allSame = activeDice.every((d) => d.sides === activeDice[0].sides);
+          titlePill.textContent = allSame
+            ? `🎲 Rolling ${activeDice.length} × d${activeDice[0].sides}`
+            : `🎲 Rolling ${activeDice.map((d) => `d${d.sides}`).join(" + ")}`;
+          statusPill.textContent = `Metric: ${state.dice.metric.toUpperCase()}`;
+
+          const vals = state.lastResult?.visualData?.rolled || activeDice.map((d) => d.faces[0]);
+          arena.innerHTML = activeDice
+            .map((die, idx) => {
+              const v = vals[idx] ?? die.faces[0];
+              const theme = DIE_THEMES[die.themeIdx] || DIE_THEMES[0];
+              const isStdD6 =
+                die.sides === 6 && die.faces.every((f) => ["1", "2", "3", "4", "5", "6"].includes(String(f)));
+
+              return `
+                <div class="die-box ${die.sides !== 6 ? "poly" : ""} ${!theme.isLight ? "colored" : ""} ${animate ? "anim-tumble" : ""}"
+                     style="background:${theme.bg}; color:${theme.text};">
+                  <span class="die-id-tag">#${idx + 1}</span>
+                  ${isStdD6 ? renderPipFace(v) : `<span>${escapeHtml(String(v))}</span>`}
+                  <span class="die-type-tag">d${die.sides}</span>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        if (exp === "spinner") {
+          const cnt = state.spinner.count;
+          titlePill.textContent = `🎡 ${cnt} Custom Probability Spinner${cnt > 1 ? "s" : ""}`;
+          statusPill.textContent = cnt > 1 ? `Metric: ${state.spinner.metric.toUpperCase()}` : `${state.spinner.items[0].sectors.length} Sectors`;
+
+          if (arena.querySelectorAll(".spinner-pod").length !== cnt) {
+            arena.innerHTML = `
+              <div class="spinners-row">
+                ${Array.from({ length: cnt }, (_, idx) => `
+                  <div class="spinner-pod">
+                    <div class="spinner-wheel-wrap ${cnt >= 2 ? "compact" : ""}">
+                      <div class="spinner-pointer"></div>
+                      <canvas class="spinner-canvas" id="spCanvas_${idx}" width="220" height="220"></canvas>
+                    </div>
+                    ${cnt > 1 ? `<span class="spinner-pod-title">Spinner ${idx + 1}</span>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            `;
+          }
+          for (let i = 0; i < cnt; i++) {
+            drawSpinnerCanvas(i);
+          }
+        }
+
+        if (exp === "coins") {
+          const pct = Math.round(state.coins.probA * 100);
+          titlePill.textContent = `🪙 Flipping ${state.coins.count} Coin${state.coins.count > 1 ? "s" : ""}`;
+          statusPill.textContent = `P(${state.coins.sideA}) = ${pct}%`;
+
+          const flips = state.lastResult?.visualData?.flips || Array.from({ length: state.coins.count }, () => state.coins.sideA);
+          arena.innerHTML = flips
+            .map((side) => {
+              const isA = side === state.coins.sideA;
+              return `
+                <div class="coin-disc ${isA ? "coin-side-a" : "coin-side-b"} ${animate ? "anim-flip" : ""}">
+                  <span>${escapeHtml(side)}</span>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        if (exp === "cards") {
+          const fullSize = buildFullDeck().length;
+          const remSize = state.cards.withReplacement ? fullSize : state.cards.remainingDeck.length;
+          titlePill.textContent = `🃏 Drawing ${state.cards.drawCount} Card${state.cards.drawCount > 1 ? "s" : ""}`;
+          statusPill.textContent = state.cards.withReplacement
+            ? `Deck: ${fullSize} Cards (With Replacement)`
+            : `Remaining Deck: ${remSize} / ${fullSize}`;
+
+          if (!state.cards.withReplacement) {
+            refillBtn.style.display = "inline-flex";
+          }
+
+          const cards = state.lastResult?.visualData?.drawn || [];
+          arena.innerHTML = `
+            <div class="cards-felt">
+              <div class="deck-stack">
+                <span>DECK</span>
+                <span class="mono" style="font-size:0.95rem; margin-top:4px;">${remSize}</span>
+              </div>
+              ${
+                cards.length === 0
+                  ? `<span style="color:#94a3b8; font-size:0.85rem;">Click <strong>Run 1 Trial</strong> to deal cards</span>`
+                  : cards
+                      .map((c) => {
+                        if (c.deckMode === "numbers" || c.deckMode === "letters") {
+                          const cls = c.deckMode === "numbers" ? "num-card" : "let-card";
+                          const badge = c.deckMode === "numbers" ? "NUM" : "TILE";
+                          return `
+                            <div class="play-card ${cls} ${animate ? "anim-deal" : ""}">
+                              <span class="custom-card-tag">${badge}</span>
+                              <div class="custom-card-val">${escapeHtml(c.id)}</div>
+                              <span class="custom-card-tag" style="align-self:flex-end;">${escapeHtml(c.category)}</span>
+                            </div>
+                          `;
+                        }
+                        return `
+                          <div class="play-card ${c.colorClass} ${animate ? "anim-deal" : ""}">
+                            <div class="card-corner">
+                              <span>${escapeHtml(c.rank)}</span>
+                              <span>${c.symbol}</span>
+                            </div>
+                            <div class="card-center-suit">${c.symbol}</div>
+                            <div class="card-corner bottom">
+                              <span>${escapeHtml(c.rank)}</span>
+                              <span>${c.symbol}</span>
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join("")
+              }
+            </div>
+          `;
+        }
+
+        if (exp === "marbles") {
+          const fullBag = buildFullMarbleBag();
+          const activeBag = state.marbles.withReplacement ? fullBag : state.marbles.remainingBag;
+          titlePill.textContent = `🔮 Drawing ${state.marbles.drawCount} Marble${state.marbles.drawCount > 1 ? "s" : ""}`;
+          statusPill.textContent = state.marbles.withReplacement
+            ? `Bag: ${fullBag.length} Marbles (With Replacement)`
+            : `Remaining Bag: ${activeBag.length} / ${fullBag.length}`;
+
+          if (!state.marbles.withReplacement) {
+            refillBtn.style.display = "inline-flex";
+          }
+
+          const drawn = state.lastResult?.visualData?.drawn || [];
+          arena.innerHTML = `
+            <div class="bag-arena">
+              <div class="velvet-pouch ${animate ? "anim-shake" : ""}" title="Marbles in bag: ${activeBag.length}">
+                <div class="pouch-dots">
+                  ${activeBag
+                    .slice(0, 24)
+                    .map((m) => `<span class="mini-orb" style="background:${m.hex};"></span>`)
+                    .join("")}
+                </div>
+              </div>
+              <div class="marble-tray">
+                ${
+                  drawn.length === 0
+                    ? `<span style="color:#94a3b8; font-size:0.82rem;">Drawn marbles appear here</span>`
+                    : drawn
+                        .map(
+                          (m) => `
+                          <div class="drawn-orb ${m.lightText ? "light-orb" : ""}" style="background:${m.hex};">
+                            ${escapeHtml(m.name)}
+                          </div>
+                        `
+                        )
+                        .join("")
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        if (state.lastResult) {
+          banner.innerHTML = `
+            <span>Latest Metric: <strong style="color:#60a5fa; font-size:0.96rem;">${escapeHtml(state.lastResult.outcome)}</strong>
+              <span style="color:#94a3b8;">[${escapeHtml(state.lastResult.rawItems.join(", "))}]</span>
+            </span>
+            <span class="mono" style="color:#93c5fd;">Trials: ${state.trials.length.toLocaleString()}</span>
+          `;
+        } else {
+          banner.innerHTML = `
+            <span>Ready to run experiment. Click <strong>Run 1 Trial</strong> or simulate a batch!</span>
+            <span class="mono" style="color:#93c5fd;">Trials: 0</span>
+          `;
+        }
+      }
+
+      /* ======================================================================
+         9. RENDERING: ANALYTICS, CHART & TABLES
+         ====================================================================== */
+      function renderAnalytics() {
+        const total = state.trials.length;
+        document.getElementById("kpiTotal").textContent = total.toLocaleString();
+
+        const counts = new Map();
+        let numSum = 0;
+        let numCount = 0;
+
+        state.trials.forEach((t) => {
+          counts.set(t.outcome, (counts.get(t.outcome) || 0) + 1);
+          if (t.numericVal !== null && !Number.isNaN(t.numericVal)) {
+            numSum += t.numericVal;
+            numCount++;
+          }
+        });
+
+        const theory = computeTheoreticalDistribution();
+
+        const allKeysSet = new Set();
+        if (theory) {
+          for (const k of theory.keys()) allKeysSet.add(k);
+        }
+        for (const k of counts.keys()) allKeysSet.add(k);
+
+        const keys = Array.from(allKeysSet).sort((a, b) => {
+          const numA = Number(String(a).replace(/[^0-9.-]/g, ""));
+          const numB = Number(String(b).replace(/[^0-9.-]/g, ""));
+          if (!Number.isNaN(numA) && !Number.isNaN(numB) && /\d/.test(a) && /\d/.test(b)) {
+            return numA - numB;
+          }
+          return 0;
+        });
+
+        // KPI: Most Frequent
+        if (total === 0) {
+          document.getElementById("kpiMode").textContent = "—";
+        } else {
+          let bestK = "";
+          let bestC = -1;
+          counts.forEach((c, k) => {
+            if (c > bestC) {
+              bestC = c;
+              bestK = k;
+            }
+          });
+          document.getElementById("kpiMode").textContent = `${bestK} (${bestC})`;
+        }
+
+        // KPI: Mean / Expected
+        if (numCount > 0) {
+          const empMean = (numSum / numCount).toFixed(2);
+          document.getElementById("kpiMean").textContent = empMean;
+        } else {
+          document.getElementById("kpiMean").textContent = "N/A";
+        }
+
+        // Build Summary Rows & Compute Max Deviation
+        let maxDev = 0;
+        let hasTheory = false;
+
+        const rows = keys.map((k) => {
+          const cnt = counts.get(k) || 0;
+          const expProb = total > 0 ? cnt / total : 0;
+          const thProb = theory ? theory.get(k) ?? 0 : null;
+          const diff = thProb !== null && total > 0 ? expProb - thProb : null;
+          if (diff !== null) {
+            hasTheory = true;
+            maxDev = Math.max(maxDev, Math.abs(diff));
+          }
+          return { key: k, cnt, expProb, thProb, diff };
+        });
+
+        document.getElementById("kpiMaxDev").textContent = hasTheory && total > 0 ? `${(maxDev * 100).toFixed(1)}%` : "—";
+
+        // Summary Table
+        const sumBody = document.querySelector("#summaryTable tbody");
+        if (rows.length === 0) {
+          sumBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:1rem;">No outcomes recorded yet.</td></tr>`;
+        } else {
+          sumBody.innerHTML = rows
+            .map((r) => {
+              const expPct = `${(r.expProb * 100).toFixed(1)}%`;
+              const thPct = r.thProb !== null ? `${(r.thProb * 100).toFixed(1)}%` : "—";
+              let diffHtml = "—";
+              if (r.diff !== null) {
+                const sign = r.diff > 0 ? "+" : "";
+                const cls = Math.abs(r.diff) < 0.0005 ? "" : r.diff > 0 ? "diff-pos" : "diff-neg";
+                diffHtml = `<span class="${cls}">${sign}${(r.diff * 100).toFixed(1)}%</span>`;
+              }
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(r.key)}</strong></td>
+                  <td class="mono">${r.cnt.toLocaleString()}</td>
+                  <td class="mono">${expPct}</td>
+                  <td class="mono">${thPct}</td>
+                  <td class="mono">${diffHtml}</td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+
+        // Trial Log Table
+        const logBody = document.querySelector("#logTable tbody");
+        if (total === 0) {
+          logBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:1rem;">Trial history is empty.</td></tr>`;
+        } else {
+          const recent = state.trials.slice(-200).reverse();
+          logBody.innerHTML = recent
+            .map(
+              (t) => `
+              <tr>
+                <td class="mono" style="color:#64748b;">${t.id}</td>
+                <td>${escapeHtml(t.rawItems.join(", "))}</td>
+                <td><strong>${escapeHtml(t.outcome)}</strong></td>
+                <td style="color:#64748b; font-size:0.74rem;">${escapeHtml(t.modeLabel)}</td>
+              </tr>
+            `
+            )
+            .join("");
+        }
+
+        drawFrequencyChart(rows);
+      }
+
+      function drawFrequencyChart(rows) {
+        const canvas = document.getElementById("freqChart");
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(300, rect.width) * dpr;
+        canvas.height = Math.max(200, rect.height) * dpr;
+
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = { top: 24, right: 16, bottom: 40, left: 44 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const displayRows = rows.slice(0, 26);
+        if (displayRows.length === 0) {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "13px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Run trials to visualize probability distribution", W / 2, H / 2);
+          return;
+        }
+
+        let maxProb = 0.1;
+        displayRows.forEach((r) => {
+          if (r.expProb > maxProb) maxProb = r.expProb;
+          if (state.showTheory && r.thProb !== null && r.thProb > maxProb) maxProb = r.thProb;
+        });
+        maxProb = Math.min(1, Math.ceil(maxProb * 10) / 10 + 0.05);
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px monospace";
+        ctx.textAlign = "right";
+
+        const steps = 4;
+        for (let i = 0; i <= steps; i++) {
+          const val = (maxProb / steps) * i;
+          const y = pad.top + plotH - (val / maxProb) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+          ctx.fillText(`${Math.round(val * 100)}%`, pad.left - 6, y + 4);
+        }
+
+        const slotW = plotW / displayRows.length;
+        const barW = Math.min(44, slotW * 0.62);
+
+        displayRows.forEach((r, idx) => {
+          const cx = pad.left + slotW * idx + slotW / 2;
+          const barH = (r.expProb / maxProb) * plotH;
+          const barY = pad.top + plotH - barH;
+
+          ctx.fillStyle = "#3b82f6";
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(cx - barW / 2, barY, barW, barH, [4, 4, 0, 0]);
+          } else {
+            ctx.rect(cx - barW / 2, barY, barW, barH);
+          }
+          ctx.fill();
+
+          if (state.showTheory && r.thProb !== null) {
+            const thY = pad.top + plotH - (r.thProb / maxProb) * plotH;
+            ctx.save();
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([4, 2]);
+            ctx.beginPath();
+            ctx.moveTo(cx - barW * 0.68, thY);
+            ctx.lineTo(cx + barW * 0.68, thY);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = "#f59e0b";
+            ctx.beginPath();
+            ctx.arc(cx, thY, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = "#334155";
+          ctx.font = "600 11px sans-serif";
+          ctx.textAlign = "center";
+          const shortLbl = r.key.length > 10 ? r.key.slice(0, 9) + "…" : r.key;
+          ctx.fillText(shortLbl, cx, pad.top + plotH + 16);
+        });
+
+        ctx.font = "600 11px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#3b82f6";
+        ctx.fillRect(W - 185, 6, 10, 10);
+        ctx.fillStyle = "#475569";
+        ctx.fillText("Experimental", W - 170, 15);
+
+        if (state.showTheory) {
+          ctx.fillStyle = "#f59e0b";
+          ctx.fillRect(W - 92, 9, 12, 3);
+          ctx.fillStyle = "#475569";
+          ctx.fillText("Theoretical", W - 76, 15);
+        }
+      }
+
+      function updateAllViews() {
+        renderStage(false);
+        renderAnalytics();
+      }
+
+      /* ======================================================================
+         10. SPREADSHEET CSV EXPORT
+         ====================================================================== */
+      function downloadCsvSpreadsheet() {
+        if (state.trials.length === 0) {
+          showToast("Run at least 1 trial before downloading CSV!");
+          return;
+        }
+
+        const lines = [];
+        lines.push(`"Virtual Probability Lab Export"`);
+        lines.push(`"Experiment","${state.activeExp.toUpperCase()}"`);
+        lines.push(`"Total Trials","${state.trials.length}"`);
+        lines.push(`"Exported At","${new Date().toISOString()}"`);
+        lines.push("");
+
+        lines.push(`"SUMMARY DISTRIBUTION"`);
+        lines.push(`"Outcome","Count","Experimental %","Theoretical %"`);
+
+        const counts = new Map();
+        state.trials.forEach((t) => counts.set(t.outcome, (counts.get(t.outcome) || 0) + 1));
+        const theory = computeTheoreticalDistribution();
+        const allKeys = new Set([...(theory ? theory.keys() : []), ...counts.keys()]);
+
+        allKeys.forEach((k) => {
+          const cnt = counts.get(k) || 0;
+          const expPct = ((cnt / state.trials.length) * 100).toFixed(4);
+          const thPct = theory && theory.has(k) ? (theory.get(k) * 100).toFixed(4) : "N/A";
+          lines.push(`"${String(k).replace(/"/g, '""')}",${cnt},${expPct},${thPct}`);
+        });
+
+        lines.push("");
+        lines.push(`"TRIAL-BY-TRIAL LOG"`);
+        lines.push(`"Trial #","Experiment","Mode","Raw Outcome(s)","Recorded Metric","Numeric Value"`);
+
+        state.trials.forEach((t) => {
+          const rawStr = t.rawItems.join(" | ").replace(/"/g, '""');
+          const outStr = String(t.outcome).replace(/"/g, '""');
+          const numStr = t.numericVal !== null ? t.numericVal : "";
+          lines.push(`${t.id},"${state.activeExp.toUpperCase()}","${t.modeLabel}","${rawStr}","${outStr}",${numStr}`);
+        });
+
+        const csvContent = "\uFEFF" + lines.join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `probability-lab-${state.activeExp}-${Date.now()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast(`Downloaded ${state.trials.length.toLocaleString()} trials as CSV!`);
+      }
+
+      /* ======================================================================
+         11. EVENT BINDINGS & INITIALIZATION
+         ====================================================================== */
+      document.querySelectorAll(".exp-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          if (state.isAnimating) return;
+          document.querySelectorAll(".exp-tab").forEach((t) => {
+            t.classList.remove("active");
+            t.setAttribute("aria-selected", "false");
+          });
+          tab.classList.add("active");
+          tab.setAttribute("aria-selected", "true");
+
+          state.activeExp = tab.dataset.exp;
+          resetAllTrials(true);
+          renderConfigPanel();
+        });
+      });
+
+      document.getElementById("run1Btn").addEventListener("click", () => {
+        stopAutoRun();
+        triggerAnimatedTrial("Manual");
+      });
+
+      document.querySelectorAll(".batch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => runBatchTrials(Number(btn.dataset.n)));
+      });
+
+      document.getElementById("autoRunBtn").addEventListener("click", toggleAutoRun);
+
+      document.getElementById("autoSpeedSelect").addEventListener("change", () => {
+        if (state.autoTimer) {
+          stopAutoRun();
+          toggleAutoRun();
+        }
+      });
+
+      document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+        sound.enabled = !sound.enabled;
+        e.target.textContent = sound.enabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+      });
+
+      document.getElementById("refillPoolBtn").addEventListener("click", () => {
+        refillCardDeck();
+        refillMarbleBag();
+        renderStage(false);
+        showToast("Deck / Marble Bag refilled!");
+      });
+
+      document.getElementById("resetDataBtn").addEventListener("click", () => {
+        resetAllTrials(true);
+        showToast("All recorded trials cleared.");
+      });
+
+      document.getElementById("downloadCsvBtn").addEventListener("click", downloadCsvSpreadsheet);
+
+      document.getElementById("showTheoryChk").addEventListener("change", (e) => {
+        state.showTheory = e.target.checked;
+        renderAnalytics();
+      });
+
+      window.addEventListener("resize", renderAnalytics);
+
+      // Initialize Lab
+      refillCardDeck();
+      refillMarbleBag();
+      renderConfigPanel();
+      updateAllViews();
+    })();
+  </script>
+<script src="https://nugget-maths.co.nz/notice.js" defer></script>
+</body>
+</html>
